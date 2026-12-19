@@ -162,6 +162,10 @@ input,select,textarea{background:#1a1316;border-color:#3b2b31;color:var(--ink)}
 .nen{display:block;font-size:.86em;font-weight:400;color:var(--mute);margin-top:2px}
 .nhb .nen{font-size:14px}
 .nlang{display:flex;gap:6px;justify-content:center;margin-top:10px}
+
+.nsr:empty{display:none}
+.nsrc{background:#ffffff0a;border:1px solid #ffffff26;border-left:5px solid var(--red);border-radius:10px;padding:14px;margin:12px 0}
+.nsrt{white-space:pre-wrap;margin-top:8px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -375,7 +379,7 @@ function pvAI(){const n=pvNData(),st=pvSet(),u=(x)=>/^https:\/\//.test(x||'');
   const launches=n&&n.launches.length?`<aside class="nlaunch" style="margin:14px 0"><h3>इस हफ़्ते लॉन्च हुए मॉडल</h3>${n.launches.map(l=>`<div class="nrow"><span class="nd">${esc(l.date||'')}</span><span><b>${esc(l.name||'')}</b>${(()=>{const t=pvNT(l,'note');return t.a?`<span class="nx">${esc(t.a)}</span>${t.b?`<span class="nx nen">${esc(t.b)}</span>`:''}`:''})()}</span></div>`).join('')}</aside>`:'';
   return `<div class="nmast"><div class="ntop"><span>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><span id="pv_ni">${esc(when)}</span></div><h1>AI <b>ख़बर</b></h1><p>AI की दुनिया में क्या नया है — रोज़ का सार, आसान हिंदी में</p>
    <div class="nlang">${[['hi','हिंदी'],['en','English'],['both','दोनों']].map(([k,l])=>`<button class="nchip" aria-pressed="${PV.nlang===k}" onclick="pvNSetLang('${k}')">${l}</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="pv_nb" onclick="pvNews()">${n?'ताज़ा ख़बरें लाओ':'ख़बरें लाओ'}</button></div></div>
-  ${n?`<div class="nbar pvkeep"><span id="pv_nchips" style="display:contents"></span><input type="search" id="pv_nq" placeholder="ख़बर खोजें… (जैसे Google, मॉडल)" value="${esc(PV.nq||'')}" oninput="PV.nq=this.value;pvNList()"><span class="muted" id="pv_ncnt"></span></div><div id="pv_nlist"></div>${launches}`:''}
+  ${n?`<div class="nbar pvkeep"><span id="pv_nchips" style="display:contents"></span><input type="search" id="pv_nq" placeholder="कुछ भी खोजें… जैसे: best AI tool for apps" value="${esc(PV.nq||'')}" oninput="PV.nq=this.value;pvNList()" onkeydown="if(event.key==='Enter'){event.preventDefault();pvNSearch()}"><button class="btn" id="pv_nsb" onclick="pvNSearch()">🔎 खोजें</button><span class="muted" id="pv_ncnt"></span></div><div id="pv_nsr" class="nsr"></div><div id="pv_nlist"></div>${launches}`:''}
   <section class="nvid"><h2>वीडियो — ताज़ा AI अपडेट देखें</h2><p class="muted">पहले दो बटन YouTube पर हमेशा सबसे नए वीडियो दिखाते हैं; बाक़ी भरोसेमंद AI चैनल हैं।</p><div class="nvg">${PV_VIDS.map(v=>`<a class="nvc" href="${esc(v[2])}" target="_blank" rel="noopener"><svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="7" fill="#e0313f"/><path d="M16 8l10 6-10 6z" fill="#fff"/></svg><div><b>${esc(v[0])}</b><span>${esc(v[1])}</span></div></a>`).join('')}</div></section>
   <section class="nask pvkeep"><h2>ChatGPT से पूछिए</h2><p class="muted">किसी भी ख़बर पर "आसान भाषा में समझाओ" दबाएँ, या अपना सवाल लिखें — जवाब हिंदी में मिलेगा।</p><div class="row"><textarea id="pv_aq" rows="2" style="flex:1 1 260px" placeholder="जैसे: open-weight मॉडल क्या होता है? मेरे बिज़नेस में इसका क्या फ़ायदा?"></textarea><button class="btn" id="pv_ab" onclick="pvAsk('')">पूछें</button></div><div id="pv_ao" class="nout" aria-live="polite"></div></section>
   <div class="card pvkeep" style="margin-top:12px"><h3>किस बारे में ख़बरें चाहिए</h3><textarea id="pv_top" rows="3" placeholder="e.g. new AI models and apps, AI tools for business/shops, AI calling, AI in the auto industry, AI in India">${esc(st.topics||'')}</textarea><p><button class="btn g" onclick="pvSave({...pvSet(),id:'_settings',kind:'settings',topics:$('pv_top').value.trim()});toast('✔ Saved')">Save</button></p></div>`}
@@ -394,7 +398,20 @@ function pvNList(){const n=pvNData();if(!n||!$("pv_nlist"))return;const rd=pvNRe
     html+=`<h3 class="ngh">${g}</h3><ol class="nhl" start="${k+1}">`+gs.map(x=>{k++;num[x.id]=k;const open=PV.nopen===x.id;return `<li class="${rd[x.id]?'read':''}"><button class="nhb" onclick="PV.nopen=PV.nopen==='${esc(x.id)}'?'':'${esc(x.id)}';pvNList()" aria-expanded="${open}">${(()=>{const h=pvNT(x,'headline').a?pvNT(x,'headline'):pvNT(x,'title');return `<b>${esc(h.a)}</b>${(x.why||x.why_hi||x.why_en)?' <span class="nstar" title="आपके काम की">★</span>':''}${h.b?`<span class="nen">${esc(h.b)}</span>`:''}`})()}</button>
       ${open?`<div class="nbody"><div class="nm"><span class="nc">${esc(PV_NCH[x.cat]||x.cat)}</span>${pvOk(x.date)?`<span>${pvFd(x.date)}</span>`:''}<span>· ${esc(x.source||'')}</span></div>${pvNH(x,'summary','p')}${(()=>{const w=pvNT(x,'why');return w.a?`<p class="pvwhy"><b>आपके लिए / For you:</b> ${esc(w.a)}${w.b?`<br><span class="nen">${esc(w.b)}</span>`:''}</p>`:''})()}<div class="nacts">${/^https:\/\//.test(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener">पूरी ख़बर ↗</a>`:''}<button onclick="pvNToggle('${esc(x.id)}')">${rd[x.id]?'अनपढ़ी करें':'पढ़ ली ✓'}</button><button onclick="pvNExplain('${esc(x.id)}')">आसान भाषा में समझाओ</button></div></div>`:''}</li>`}).join('')+'</ol>'});
   const best=rows.filter(x=>x.why||x.why_hi||x.why_en).sort((a,b)=>(b.useful||0)-(a.useful||0)).slice(0,3).map(x=>'#'+num[x.id]);
-  $("pv_nlist").innerHTML=rows.length?(best.length?`<p class="nbest">★ आपके काम की सबसे ज़रूरी: <b>${best.join(', ')}</b></p>`:'')+html+'<p class="muted">पूरी ख़बर पढ़ने के लिए हेडलाइन पर दबाएँ।</p>':'<p class="muted">इस फ़िल्टर में कोई ख़बर नहीं।</p>'}
+  if($("pv_nsr")&&PV.nsr&&!$("pv_nsr").innerHTML)$("pv_nsr").innerHTML=pvNSrHtml();
+  $("pv_nlist").innerHTML=rows.length?(best.length?`<p class="nbest">★ आपके काम की सबसे ज़रूरी: <b>${best.join(', ')}</b></p>`:'')+html+'<p class="muted">पूरी ख़बर पढ़ने के लिए हेडलाइन पर दबाएँ।</p>':(q&&PV.nsr&&PV.nsr.q===PV.nq?'':q?`<p class="muted">ऐप की ख़बरों में "${esc(PV.nq)}" नहीं मिला — <b>🔎 खोजें</b> दबाएँ, ChatGPT वेब पर ढूँढेगा।</p>`:'<p class="muted">इस फ़िल्टर में कोई ख़बर नहीं।</p>')}
+
+async function pvNSearch(){const q=(($("pv_nq")||{}).value||'').trim(),box=$("pv_nsr"),b=$("pv_nsb");if(!q)return;
+  if(!navigator.onLine){box.innerHTML='<p class="muted">खोजने के लिए इंटरनेट चाहिए।</p>';return}
+  b.disabled=true;box.innerHTML=`<div class="nsrc"><p class="muted">⏳ ChatGPT वेब पर "${esc(q)}" खोज रहा है… (20-60 सेकंड)</p></div>`;
+  const L=PV.nlang,lang=L==='en'?'simple English':L==='hi'?'simple Hindi (Devanagari; keep product names in English)':'simple Hindi (Devanagari) first, then the same answer briefly in English';
+  try{const r=await pvWeb(`Today is ${pvT()}. The user is a software engineer in India who runs a two-wheeler dealership and a small business. Search the web and answer this question: "${q}".
+Answer in ${lang}. If it asks for the best tools/apps, give the top 4-6 options with: name, what it is good for, price in Indian rupees (₹, approx; say if free), and one line on why it fits him. Keep it practical and short, plain text (no markdown tables), with each option on its own line starting with "• ". End with one line of advice.`);
+    const src=(r.src||[]).filter(s=>/^https:\/\//.test(s.url||'')).slice(0,8);
+    PV.nsr={q,text:r.text,src};PV.nq=q;box.innerHTML=pvNSrHtml();pvNList()}
+  catch(e){box.innerHTML=`<div class="nsrc"><p class="neg">⚠ ${esc(e.message||e)}</p></div>`}
+  b.disabled=false}
+function pvNSrHtml(){const r=PV.nsr;if(!r)return '';return `<div class="nsrc"><div class="row" style="justify-content:space-between"><b>🔎 ${esc(r.q)}</b><button class="btn g s" onclick="PV.nsr=null;$('pv_nsr').innerHTML=''">✕ बंद करें</button></div><div class="nsrt">${esc(String(r.text||'').replace(/\*\*/g,'').replace(/^#+\s*/gm,''))}</div>${r.src.length?'<div class="muted" style="margin-top:8px">स्रोत:</div>'+r.src.map(s=>`<div><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></div>`).join(''):''}<p class="muted" style="margin:8px 0 0">और पूछना हो तो नीचे "ChatGPT से पूछिए" भी इस्तेमाल कर सकते हैं।</p></div>`}
 function pvNToggle(id){const r={...pvNRead()};if(r[id])delete r[id];else r[id]=1;pvSave({id:'_airead',kind:'airead',ids:r})}
 function pvNExplain(id){const d=pvNData()||{items:[]};let x=d.items.find(i=>i.id===id);if(!x&&id==='lead'&&d.lead)x={title:d.lead.title,summary:d.lead.body||'',source:'',date:''};if(!x)return;const tt=x.title_en||x.headline_en||x.title||x.title_hi||x.headline_hi||'',ss=x.summary_en||x.summary||x.summary_hi||'';$("pv_aq").value=(PV.nlang==='en'?'Explain this story simply and what it means for an ordinary person or small business owner: ':'यह ख़बर आसान भाषा में समझाओ और बताओ इसका आम आदमी या छोटे कारोबारी के लिए क्या मतलब है: ')+tt;pvAsk('Story: '+tt+'\nSummary: '+ss+'\nSource: '+(x.source||'')+(x.date?' ('+x.date+')':''));$("pv_ao").scrollIntoView({behavior:'smooth',block:'center'})}
 async function pvAsk(ctx){const q=($("pv_aq").value||'').trim();if(!q)return;const o=$("pv_ao"),b=$("pv_ab");o.style.display='block';o.textContent='⏳ सोच रहा है…';b.disabled=true;
@@ -490,7 +507,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 9 · 19 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 10 · 19 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
