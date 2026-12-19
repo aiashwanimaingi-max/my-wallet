@@ -153,10 +153,15 @@ input,select,textarea{background:#1a1316;border-color:#3b2b31;color:var(--ink)}
 .nstar{color:#ffd166}
 .nbody{padding:0 0 12px}.nbody p{margin:6px 0}
 .nbest{background:#3a2410;border:1px solid #c98a2a;border-radius:10px;padding:10px 12px;margin:12px 0 0}
+
+.hr{display:flex;align-items:center;gap:8px}
+#hrf{font:700 20px/1 system-ui;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff55;background:#ffffff1f;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#hrf:disabled{opacity:.6}#hrf.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.ver{display:block;margin-top:2px;font-size:11px;font-weight:700;opacity:.9;background:#0003;border-radius:6px;padding:1px 6px;width:max-content}
 </style>
 </head>
 <body>
-<header><div><b>👛 Self Wallet</b><br><small>Expenses · Bills · Warranty · Photos · Documents · AI news</small></div><span id="net"></span></header>
+<header><div><b>👛 Self Wallet</b><br><small>Expenses · Bills · Warranty · Photos · Documents · AI news</small><small id="ver" class="ver"></small></div><div class="hr"><span id="net"></span><button id="hrf" onclick="appRefresh()" aria-label="Refresh app" title="Refresh app">⟳</button></div></header>
 <main id="app"><div class="card auth">⏳ Opening…</div></main>
 <script>
 /* ================= 👛 Self Wallet =================
@@ -488,7 +493,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 6 · 19 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 7 · 19 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
@@ -502,6 +507,8 @@ service cloud.firestore {
     }
   }
 }`;
+function appRefresh(){const b=$("hrf");if(b){b.disabled=true;b.classList.add("spin")}const go=()=>location.reload();try{Promise.race([fetch(location.pathname,{cache:"reload"}).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]).then(go)}catch(e){go()}}
+try{document.addEventListener("DOMContentLoaded",()=>{const v=$("ver");if(v)v.textContent=APP_VER})}catch(e){}
 function netShow(){const n=$("net");if(n)n.textContent=navigator.onLine?"☁ Online":"📴 Offline"}
 addEventListener("online",netShow);addEventListener("offline",netShow);netShow();
 
