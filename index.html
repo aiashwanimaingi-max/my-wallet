@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Wallet</title>
+<meta name="apple-mobile-web-app-title" content="My Wallet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d7680">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADwklEQVR4Xu3dMWobTRjH4U1IG4PBnY+T2jdIrVQBFyGlCaldBFLFdW7gOsdxFwjoBCEsCEdojd71zDsz1vOU3ycQO/77t7Jkk1dvP3+Z4JDXjoUlxoFxEKccKAdxyoFyEKccKAdxyoFyEKccKAdxyoFyEKccKAdxyoFyEKccKAdxyoFyEKccKAdxyoFyEKccKAdxyoFyEKccKAdxyoFyEKccKAdxyoFyEKccKAdxysGiN63OZvvxfaunznf2/Wf+kz5fg3Gc1Cxm8yUPN5HUcZzgLB4bbiJ5rzlOfBk7A51D0jgGOpEEo5xG0jgYUcY4RvlGyTTEmWSMg0FVH8cQ3yJN9H8y1cfBuIyDRalvgrFne3O9dCZnX781Py7j6NRuNw1X4rbSu+3N9ROBqco4xtBkH8YxjPx9GMdIkvdhHIPJ3Ef1cQz3Gy55zi/WPVfaPqqPgxpy9pExDvE4YG02MmWMI2fmIymxjIRTzRjHPyWOg2RZ47CP2fnFQN8n1cfxX/2GOprySuez9p2lxQdv8xn9+V3+9LtVehY5WoxjF1j6Vv22wriMg0XGgXEQpxwoB3HKgXIQpxwsavcO6ctyd3mVf0Gbh/uqT2ocz9VkFrO7y6vbafr04d1zr2GBcazXcBaP3f74NdWZiNccK3WyjJ15ImUZxxq9LWNWfB/GwSLjCOszGzXiYRwoRyE9Z6N4PPwom2TvDav+RzZNxlHfwfcx5//Y+US85qjr6Xe4n/6/zRlHRcd87Y95TCvGgZ9W0h2fhOMfmUw5UA7ilAPlIE45ajn+Da7jH5nMOHBbaeGYJBzzmFaUo66nv/Y9L8MHbxnmBfhUlkWdR+IgtxW8IC2k289Bdgr+jZNyoBzl9ByPgtmYJuV4QcouwzhW6jkeBfnt85U2D/f9/HRavBkzL0jX2zzc95CQSsvwDmkBDf/IYPNwX/WfJHZbKaOHhBTntoL3OYhTDpSDOOVAOYhTDpSDOOVAOYhTDtqVo+onQyeu9tkqB+3KwbgyylG7fqcp4VQzxsGgksaRMPOTknOeSeOYpqTrOQU5y8j+BeO0q3rBMs8wrxyzzGt7eZJPL3sc9rFa8jKybys7+dc5uiYn1uxPE+ar3d5cj/5lq63JLGbNxrH3EsRK9jTcxE7jcbjR9KzBC1JGYRwsMg6MgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlYNFfwqaq8cb3zvwAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEK0lEQVR4Xu3bsU4cVxTH4U2UNkiW3PlxUvsNUpMqEkXkEkXUFEip7DpvQO3HoYtkiSeIrLFG2DJ44T/33Htnv680g/EcfnsGz7A//fru7wO81M8v/UT4TEBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBETkl+izN3L/5+8b/U0zOfvn35n+uY/oGdBpdrNaTn/2jLpdwk68nocZTT2KPgFNPbIW5h1Ih4DmHVZTk46lOqBJx1RjxuGUBjTjgIpNN6LSgNgfARGpC2i65dzLXIOqC4hdEhCRno8yeMz95cVjHzq7uhlqbgKazNrWICW5hM3q/vLiiUVVRkBz656RgPag4yoS0E70akhA+9GlobqAZv/VuzqvXr/4a9U3VBcQu1QakCX0Y8H6WRQvodKA2J/SgD6/OOJX2J5tNJzKJVQa0BcbjWlv5hxLXUBfvSzmHFZDWw+kbAnVBfStrUc2q1evpx5F16fxa0Of/pv125/YxUuoa0CrXYzyNPW7hLELAiIiICICIiIgIgIiIiAiAiIiICJj3Inerw9v3nY5ufO725qvK6AmenWz+vDm7fXh8NcfvzU5vQdcwrbXvZ7V9fuP1+8/bn+GAmpnnHoeZtTufG2gLQ1Yz6LdHhLQZoatp2lDAtrG4PW0a0hARAREREAbmOL61egq5kZiZ9/cMp6oxYWAuvnu04blDyfKyCWsj6efVT390aEIqINj+jjmmBEIqNrxZRx/ZEcCKvXcJp57fD0BEREQEQERERARARERUKnn3mJ+7vH1BFTt+CaOP7IjAXVwTBnHHDMCAfXxdB+z1ONpfE9LJX6dg8hEy+a7XMI2MP4Tq9Xm71UVEBEBbWOKJbT5+jkcBETGBtrM4EuoxfqxgTY2bEON6hHQ9gZsqF09biQ2cX53O8jdnabpLLwvrIl1D/Uq6fzu9uzqpsm5fU1AbQ14RduW/4URERARAREREBEBEREQEQERERARAREREBEBEREQkbqAah4Osyibdl1A7JKAiJQGVLZXT1zlnEsDYn+qA6p8cZym4glXB0RTxfX0eVtP/UnSTp8NpKEWuky1T0CVd7pORJd6+lzCVr3OeWfOrm46TrLbBlr0Pfkd6JjOYog3Fi5TuL+82MF3tEz3dAYKaN1GMvqhQbpZDbGBHhptQDyt889AzE5ARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARP4HPVO9/GHv3yMAAAAASUVORK5CYII=">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22My%20Wallet%22%2C%20%22short_name%22%3A%20%22My%20Wallet%22%2C%20%22start_url%22%3A%20%22./%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%230d7680%22%2C%20%22theme_color%22%3A%20%22%230d7680%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEK0lEQVR4Xu3bsU4cVxTH4U2UNkiW3PlxUvsNUpMqEkXkEkXUFEip7DpvQO3HoYtkiSeIrLFG2DJ44T/33Htnv680g/EcfnsGz7A//fru7wO81M8v/UT4TEBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBETkl%2BizN3L/5%2B8b/U0zOfvn35n%2BuY/oGdBpdrNaTn/2jLpdwk68nocZTT2KPgFNPbIW5h1Ih4DmHVZTk46lOqBJx1RjxuGUBjTjgIpNN6LSgNgfARGpC2i65dzLXIOqC4hdEhCRno8yeMz95cVjHzq7uhlqbgKazNrWICW5hM3q/vLiiUVVRkBz656RgPag4yoS0E70akhA%2B9GlobqAZv/VuzqvXr/4a9U3VBcQu1QakCX0Y8H6WRQvodKA2J/SgD6/OOJX2J5tNJzKJVQa0BcbjWlv5hxLXUBfvSzmHFZDWw%2BkbAnVBfStrUc2q1evpx5F16fxa0Of/pv125/YxUuoa0CrXYzyNPW7hLELAiIiICICIiIgIgIiIiAiAiIiICJj3Inerw9v3nY5ufO725qvK6AmenWz%2BvDm7fXh8NcfvzU5vQdcwrbXvZ7V9fuP1%2B8/bn%2BGAmpnnHoeZtTufG2gLQ1Yz6LdHhLQZoatp2lDAtrG4PW0a0hARAREREAbmOL61egq5kZiZ9/cMp6oxYWAuvnu04blDyfKyCWsj6efVT390aEIqINj%2BjjmmBEIqNrxZRx/ZEcCKvXcJp57fD0BEREQEQERERARARERUKnn3mJ%2B7vH1BFTt%2BCaOP7IjAXVwTBnHHDMCAfXxdB%2Bz1ONpfE9LJX6dg8hEy%2Ba7XMI2MP4Tq9Xm71UVEBEBbWOKJbT5%2BjkcBETGBtrM4EuoxfqxgTY2bEON6hHQ9gZsqF09biQ2cX53O8jdnabpLLwvrIl1D/Uq6fzu9uzqpsm5fU1AbQ14RduW/4URERARAREREBEBEREQEQERERARAREREBEBEREQkbqAah4Osyibdl1A7JKAiJQGVLZXT1zlnEsDYn%2BqA6p8cZym4glXB0RTxfX0eVtP/UnSTp8NpKEWuky1T0CVd7pORJd6%2BlzCVr3OeWfOrm46TrLbBlr0Pfkd6JjOYog3Fi5TuL%2B82MF3tEz3dAYKaN1GMvqhQbpZDbGBHhptQDyt889AzE5ARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARP4HPVO9/GHv3yMAAAAASUVORK5CYII%3D%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image/png%22%7D%2C%20%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAALtklEQVR4Xu3dPW5c1xmAYSZgGwIG3Gk5qrWD1HIVQIWQUghUqxDgyqq9A9VejroABrSCIBiFYKQhOT/397zPU5szHPqc773nXgr8y9/%2B%2Ba8bAHr%2B2vvIAPyXAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABE3UY/94K%2B/uPvC74bHHH36%2B9%2BLvxIAGZh6LMpDxekGHBPAKZk7rN996tUCRCAaRj97M5h0cpAmQBcy%2Bhn12SgzG8BXcX0ZwxWcpMTwIVsGAbjKBDkBHAJ059RWdspAnA2O4SxWeEdAnAee4MC6zxCAM5gV9BhtRcIwKnsB2qs%2BeEJwEnsBJqs/LEJAECUADzPRRBl1v/ABOAZVj/YBaMSAIAoAXiKCx84sBeGJAAAUQLwKJc88JAdMR4BAIgSAIAoATjOaRd%2BZF8MRgAAogQAIEoAAKIE4Ag3OuExdsdIBAAgSgAAogQAIEoAAKJuo58buNTXd28u/dJv7t5/vPIVmIQAAEv7LiF6sBYBAFZ23wMlWJgAAFuhBAvzEBjYnK/v3lz/pIFnCQCwUTIwNwEANk0G5iMAwA64IzQHAQD2wVFgcgIA7ImjwIQEANgZR4GpCACwS44C1xMAYK804EoCAOyYBlxDAIB904CLCQCwexpwGQE44u7X3y/7acL4fvp5m59RAy4gAMAgNOBcAgAQJQDAOBwCziIAx3kMAEds9QHAQxpwOgEARqMBJxIAgCgBeJS7QPB/9nD/555DwCkEACBKAJ7iEADf7Ory/8Ah4FkCABAlAM/Z4YUPTGy3u8Ah4GkCcILdrn6YgPU/LgF4issH6vY//e3iJwjAafa/DQC%2BIwAn0wBqrPnRCcCjjpwc7Qc6Blrt7gI9RgDONNCugEdZ5w0CcD57g7FZ4RkCcNwzZ0Y7hCH99POoa9tdoKME4FLjbhWiXNb0CMB17BnGYCUn3SY/9aQOO%2BfPf0/6orAUoz9MACYiA%2ByO0Z/nFtARlz8vOjwYsK/YsuoqvXxfj8sJYB4PG%2BDuEKtzUcIxAjA/ew/YJLeAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAg6jb6uWFvPr14tbdveWWvv3xe%2BTvYPAGA7TL0r/HwpycGRwkAbI65P7nDj/TDzc3bX15O/uL7JQCwIUb/3D789seNDPyPAMAmGP1LkoEDvwUE6zP9V3HIQJkTAKzJ6F9X/CjgBACrMf03InsUEABYh%2Bm/Kc0GCACswPTfoGADBACWZvpvVq0BAgCLMv03LtUAAYDlmP670GmAAABECQAsxOX/jkQOAQIASzD9d6fQAAEAiBIAmJ3L/50a/hAgAABRAgDzcvm/a2MfAgQAIEoAAKIEAGbk/s8ABr4LJAAAUQIAEOVPQgI3r798PvpTcAtrbAIAc9n49Hxs6D/08L/Z%2BMeZ1Yff/nj7y8tZ32IVAgA5p4z%2BHx2%2BqpyB8XgGAC2XTf97V345m%2BIEABVTzW5HgWE4AUDCVNPfUWAkAgDjm3z6H8z0sixGAGBws47pWV%2BcuQkAjGyBAb3AWzATAQCIEgAY1mLX5ou9EdMSABjTwkN54bdjEgIAECUAMKBVrsdXeVOuIQAAUQIAECUAAFECAKNZ8V78im/NBQQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAYDSfXrxa6yOt%2BNZcQAAAogQAIEoAAKIEAAa0yr34Vd6UawgAQJQAwJgWvh5f%2BO2YhADAsBYbyou9EdMSAIAoAYCRLXBtvsBbMBMBgMHNOqBnfXHmJgAwvpnG9Ewvy2IEABImH9aTvyDLu13%2BLYFVHEb29X%2B33egfhhMAtFw5vq/8cjbFCQByLjsKGP3jEQCIejjQH7svZOiPTQBgLq%2B/fN7LAN3L97mWt7%2B8XOutZ%2BUZAECUAABECQBAlADAjK7/pXtWN%2BoDgJsbAQCocgIAiBIAmJe7QLs28P0ft4AAupwAYHYOATs19uW/EwBAlxMALMEhYHeGv/x3AoDlaMCOFKa/AAB8LzL9BQAW5RDApngGAIvSgI3rXP47AcAKNGCzUtNfAGAdGrBBtekvALAaDdiU4PS/ufEnIWE9O/qbkQNrjv4DD4FhTa%2B/fHYUWFF5%2BgsAbIIGrCI%2B/d0Cgq04NODTi1db%2BYaGZvQf3A79fxl2RgbmZvQ/JACwOfd3hBwIpnL4kd69/zjVC45BAGC7Hj4bEINzebLyLAGAfTDOmJxfAwWIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEoAj7t5/jC4HGJd9/SMBAIgSAIAoAQCIEgCAKAE4zvMiGIkdfZQAAEQJAECUADzKmRHGYC8/RgAAogQAIEoAnuLkCHtnFz9BAACiBOAZLh9gv%2BzfpwkAQJQAPM9FBOyRnfssAQCIEoCTuJSAfbFnTyEAp7KeYC/s1hMJAECUAJzBZQVsn316OgE4j7UFW2aHnkUAgEGY/ucSgLNZZMAYBOASGgBbY1deQAAuZLXBdtiPlxGAy1lzsAV24sUE4CpWHqzLHryGAFzL%2BoO12H1XEoAJWIWwsLv3H%2B276wnANCxHWIzRPxUBmJJ1CXOzyyYkABOzOmEmztmTE4DpWaYwOZdWc7id40W5ufm2Xr%2B%2Be%2BOnAdcw%2BucjAPM6rF0ZgAsY/XMTgCXIAJzF6F%2BGACznfk07EMBR5v7CBGAFSgAPmftrEYA1fbfunQyIMPE3QgA2xK4AluTfAQBECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABE/QfSocwb3fcPDwAAAABJRU5ErkJggg%3D%3D%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image/png%22%7D%5D%7D">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<style>
+:root{--teal:#0d7680;--red:#990f3d;--ink:#1a1817;--mute:#6b5e59;--line:#efd3ca;--bg:#ffe9e3;--card:#fff;--green:#2f6b3a;--amber:#9a6200}
+@media(prefers-color-scheme:dark){:root{--ink:#f6ece8;--mute:#b9a8a1;--line:#3d302a;--bg:#1c1512;--card:#271e1a;--teal:#3fb3bd;--red:#ff6f97;--green:#7fd08c;--amber:#f0b45a}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Hind,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{background:var(--teal);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header b{font-size:19px}header small{opacity:.8;font-size:12px}
+#net{font-size:12px;background:#ffffff26;border-radius:99px;padding:3px 10px;white-space:nowrap}
+main{max-width:1180px;margin:0 auto;padding:12px 12px calc(40px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;min-height:42px;background:var(--teal);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.s{min-height:34px;padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.55}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:42px;width:100%}
+label{font-weight:500}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+a{color:var(--teal)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mute);font-size:13px}
+.neg{color:var(--red)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--line);color:var(--ink)}
+.p-w{background:#fdf0d8;color:#8a5600}.p-r{background:#fde3ea;color:#990f3d}.p-g{background:#e3f4ea;color:#2f6b3a}
+.rules{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:8px;overflow-x:auto}
+.auth{max-width:440px;margin:30px auto}
+.auth h2{margin:0 0 6px}
+.auth label{display:block;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 🔒 मेरी तिजोरी */
+#pv h2{margin:0;font-size:22px}#pv h3{margin:0 0 8px;font-size:17px}
+.pvh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:4px 0 10px}
+.pvs{font-size:13px;color:var(--mute);margin-top:2px}
+.pvacts{display:flex;gap:8px;flex-wrap:wrap}
+.pvtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.pvtabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.pvtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pvtabs.sm button{padding:6px 12px;font-size:13px}
+.pvg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px}
+.pvg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:10px}
+.pvbig{font-size:clamp(36px,7vw,54px);font-weight:800;line-height:1.05;margin:4px 0}
+.pvtr{display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:14px}
+.pvtr div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+.pvtr i{display:block;width:100%;background:var(--teal);border-radius:6px 6px 0 0;min-height:2px}.pvtr .c i{background:var(--red)}
+.pvtr b{font-size:11px}.pvtr span{font-size:12px;color:var(--mute)}
+.pvrow{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.pvrow:last-child{border-bottom:0}
+.pvc{cursor:pointer}.pvc:hover b{color:var(--teal)}
+.pvcat{margin:8px 0}.pvcat>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.pvbar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:3px}.pvbar i{display:block;height:100%;background:var(--teal)}.pvbar i.o{background:var(--red)}
+.pvfl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.pvfl input,.pvfl select{flex:1 1 150px;width:auto}
+.pvbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}.pvbg label{font-size:13px}
+.pvgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr));gap:8px}
+.pvgal button{padding:0;border:0;border-radius:10px;overflow:hidden;position:relative;aspect-ratio:1;background:var(--line);cursor:pointer}
+.pvgal img{width:100%;height:100%;object-fit:cover;display:block}
+.pvgal span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,#000b);color:#fff;font-size:12px;text-align:left}
+.pvnews{padding:10px 0;border-bottom:1px solid var(--line)}.pvnews p{margin:4px 0}.pvwhy{color:var(--teal)}
+#pv_o{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:90}
+.pvsheet{background:var(--card);width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){#pv_o{align-items:center}.pvsheet{border-radius:16px}}
+.pvfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.pvfg label{display:block;font-size:14px}.pvfg .w{grid-column:1/-1}
+.pvfg input,.pvfg select,.pvfg textarea{width:100%;font-size:16px}
+.pvmsg{font-size:14px;color:var(--teal);margin-top:8px;min-height:1.2em}
+#pv_v{position:fixed;inset:0;background:#000e;z-index:95;display:none;flex-direction:column;color:#fff}
+.pvvi{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0}.pvvi img{max-width:100%;max-height:100%;object-fit:contain}
+.pvvc{padding:8px 16px;max-width:900px;margin:0 auto;width:100%}.pvvc h3{font-size:clamp(20px,3vw,28px);margin:0}.pvvc p{white-space:pre-wrap;margin:4px 0}.pvvc .muted{color:#ccc}
+.pvvb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+
+</style>
+</head>
+<body>
+<header><div><b>👛 My Wallet</b><br><small>खर्चे · बिल · वारंटी · फ़ोटो · दस्तावेज़ · AI खबरें</small></div><span id="net"></span></header>
+<main id="app"><div class="card auth">⏳ खुल रहा है…</div></main>
+<script>
+/* ================= 👛 My Wallet =================
+   Data: Firestore users/{uid}/items/* and users/{uid}/files/*  (each login sees only its own, see RULES)
+   Works offline: Firestore keeps a local copy; entries made offline sync when internet returns. */
+const PV={items:new Map(),uid:"",unsub:null,loaded:false,pend:0,sub:"home",pf:"",pRows:[],vi:0,urls:{},gm:null};
+const PV_CATS=['किराना','सब्ज़ी-फल-दूध','बिजली-पानी-गैस','फ़ोन-इंटरनेट','पेट्रोल-गाड़ी','बाहर खाना','कपड़े-जूते','इलेक्ट्रॉनिक्स','दवाई-सेहत','घर का सामान','बच्चे-पढ़ाई','सब्सक्रिप्शन','EMI-बीमा','किराया','यात्रा','गिफ़्ट-त्योहार','अन्य'];
+const PV_PAY=['UPI','कैश','कार्ड','नेट बैंकिंग','अन्य'];
+const PV_PG=['ज़रूरी','आइडिया (रास्ते में देखा)','परिवार','बिज़नेस / शोरूम','प्रॉपर्टी','गाड़ी','अन्य'];
+const PV_DC=['पहचान पत्र','प्रॉपर्टी','गाड़ी','बीमा','बैंक / टैक्स','मेडिकल','बिज़नेस / डीलरशिप','बच्चे / पढ़ाई','याद रखने की बात','अन्य'];
+const PV_BT=['बिल','सब्सक्रिप्शन','EMI','बीमा','किराया','अन्य'];
+const PV_FQ={1:'हर महीने',2:'हर 2 महीने',3:'हर 3 महीने',6:'हर 6 महीने',12:'हर साल',0:'सिर्फ़ एक बार'};
+const PV_MN=['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस'];
+const PV_SUBS=[["home","होम"],["exp","खर्चे"],["bills","बिल व रिन्यूअल"],["war","वारंटी"],["bud","बजट व सुझाव"],["pics","फ़ोटो व आइडिया"],["docs","दस्तावेज़"],["ai","AI खबरें"]];
+const pvOwner=()=>!!PV.uid;
+const pvRs=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
+const pvP=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return new Date(y||2000,(m||1)-1,d||1)};
+const pvOk=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
+const pvYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pvT=()=>pvYmd(new Date());
+const pvAddD=(s,n)=>{const d=pvP(s);d.setDate(d.getDate()+n);return pvYmd(d)};
+const pvAddM=(s,n)=>{const d=pvP(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return pvYmd(d)};
+const pvDiff=(a,b)=>Math.round((pvP(a)-pvP(b))/864e5);
+const pvFd=s=>pvOk(s)?pvP(s).toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+const pvMk=s=>String(s||'').slice(0,7);
+const pvId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pvL=k=>[...PV.items.values()].filter(i=>i.kind===k);
+const pvSet=()=>PV.items.get('_settings')||{budgets:{},topics:''};
+const pvTags=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+const pvOpt=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+
+/* ---------- data ---------- */
+function pvBoot(){
+  if(PV.unsub||!FB||!FB.auth.currentUser)return;
+  PV.uid=FB.auth.currentUser.uid;const {F}=FB;
+  PV.unsub=F.onSnapshot(F.collection(FB.db,"users",PV.uid,"items"),{includeMetadataChanges:true},snap=>{
+    const m=new Map();snap.docs.forEach(d=>m.set(d.id,{...d.data(),id:d.id}));
+    PV.items=m;PV.loaded=true;PV.err='';PV.pend=snap.docs.filter(d=>d.metadata&&d.metadata.hasPendingWrites).length;PV.cache=!!(snap.metadata&&snap.metadata.fromCache);
+    pvRefresh();
+  },e=>{PV.err=String(e&&(e.code||e.message)||e);pvRefresh()});
+}
+/* writes go to the phone first and sync later – never wait for the server (that is what makes offline work) */
+function pvSave(o){if(!PV.uid)return alert("वॉलेट अभी लोड नहीं हुई");o.ts=Date.now();PV.items.set(o.id,o);
+  FB.F.setDoc(FB.F.doc(FB.db,"users",PV.uid,"items",o.id),o).catch(e=>{toast("⚠ वॉलेट में सेव नहीं हुआ: "+(e.code||e.message));if(/permission/.test(String(e.code)))pvRulesHelp()});
+  pvRefresh()}
+function pvDel(id){const it=PV.items.get(id);PV.items.delete(id);FB.F.deleteDoc(FB.F.doc(FB.db,"users",PV.uid,"items",id)).catch(e=>toast("⚠ हटाया नहीं गया: "+(e.code||e.message)));
+  if(it&&it.file&&it.fn)for(let i=0;i<it.fn;i++)FB.F.deleteDoc(FB.F.doc(FB.db,"users",PV.uid,"files",it.file+"_"+i)).catch(()=>{});
+  pvRefresh()}
+function pvRulesHelp(){alert("Firebase ने सेव करने से मना किया। ⚙ सेटिंग में दिए Firestore rules Firebase console → Firestore → Rules में डालकर Publish करें.")}
+
+/* files (photos / PDFs) are kept in Firestore itself, split in pieces – no Firebase Storage needed */
+const PV_CH=900000;
+function pvB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)})}
+async function pvShrink(file,max,q){
+  let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("फ़ोटो खुल नहीं पाई (HEIC हो तो JPG में बदलें)"));i.src=URL.createObjectURL(file)})}
+  const w=src.width,h=src.height,s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}
+async function pvPutFile(file){
+  const img=/^image\//.test(file.type)||/\.(jpe?g|png|heic|webp)$/i.test(file.name||'');
+  let blob=file,thumb='',ftype=file.type||'application/octet-stream';
+  if(img){blob=await pvShrink(file,1800,.82);ftype='image/jpeg';const t=await pvShrink(file,360,.7);thumb='data:image/jpeg;base64,'+await pvB64(t)}
+  if(blob.size>12e6)throw new Error("फ़ाइल 12 MB से बड़ी है");
+  const b=await pvB64(blob),fid=pvId(),n=Math.max(1,Math.ceil(b.length/PV_CH));
+  for(let i=0;i<n;i++)FB.F.setDoc(FB.F.doc(FB.db,"users",PV.uid,"files",fid+"_"+i),{d:b.slice(i*PV_CH,(i+1)*PV_CH),i,n,t:ftype}).catch(e=>toast("⚠ फ़ाइल सेव नहीं हुई: "+(e.code||e.message)));
+  return {file:fid,fn:n,ftype,thumb,fname:file.name||'',b64:img?b:''}}
+async function pvGetUrl(it){
+  if(!it||!it.file)return '';if(PV.urls[it.file])return PV.urls[it.file];
+  let s='';for(let i=0;i<(it.fn||1);i++){const d=await FB.F.getDoc(FB.F.doc(FB.db,"users",PV.uid,"files",it.file+"_"+i));if(!d.exists())throw new Error("फ़ाइल अभी इस फ़ोन पर नहीं है — इंटरनेट चालू करके खोलें");s+=d.data().d||''}
+  const bin=atob(s),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  return PV.urls[it.file]=URL.createObjectURL(new Blob([u8],{type:it.ftype||'application/octet-stream'}))}
+async function pvOpenFile(id){const it=PV.items.get(id);try{toast("⏳ खुल रही है…");const u=await pvGetUrl(it);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';if(!/^image|pdf/.test(it.ftype||''))a.download=it.fname||'file';document.body.appendChild(a);a.click();a.remove()}catch(e){alert(e.message||e)}}
+
+/* ---------- ChatGPT (uses the app's own key) ---------- */
+async function pvChat(prompt){if(!oaKey())await aiCloudLoad();if(!oaKey())throw new Error("ChatGPT key नहीं जुड़ी — ⚙ सेटिंग में एक बार डालें");
+  const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+oaKey()},body:JSON.stringify({model:oaModel(),messages:[{role:"user",content:prompt}]})}).catch(()=>{throw new Error("इंटरनेट नहीं है")});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("ChatGPT: "+String((j.error&&j.error.message)||r.status).slice(0,160));
+  return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}
+async function pvWeb(prompt){if(!oaKey())await aiCloudLoad();if(!oaKey())throw new Error("ChatGPT key नहीं जुड़ी — ⚙ सेटिंग में डालें");
+  const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+oaKey()},body:JSON.stringify({model:oaModel(),tools:[{type:"web_search"}],input:prompt})}).catch(()=>{throw new Error("इंटरनेट नहीं है")});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("ChatGPT: "+String((j.error&&j.error.message)||r.status).slice(0,200));
+  let text='';const src=[];(j.output||[]).forEach(o=>{if(o.type==="message")(o.content||[]).forEach(c=>{if(c.text)text+=c.text;(c.annotations||[]).forEach(a=>{if(a.url&&!src.some(s=>s.url===a.url))src.push({url:a.url,title:a.title||a.url})})})});
+  return {text:text||j.output_text||'',src}}
+const pvJSON=t=>{t=String(t||'');const a=Math.min(...['[','{'].map(c=>{const i=t.indexOf(c);return i<0?1e9:i})),b=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));return JSON.parse(a<1e9&&b>a?t.slice(a,b+1):t)};
+
+/* ---------- screen ---------- */
+function pvRender(){
+    pvBoot();
+  $("app").innerHTML=`<div id="pv"><div class="pvh"><div><div class="pvs" id="pv_sync"></div></div>
+  <div class="pvacts"><button class="btn" onclick="pvForm('expense')">+ खर्चा</button><button class="btn g" onclick="setOpen()" aria-label="सेटिंग">⚙</button><label class="btn g" style="cursor:pointer">📷 बिल की फ़ोटो से<input type="file" accept="image/*" hidden onchange="pvScan(this)"></label></div></div>
+  <div class="pvtabs">${PV_SUBS.map(([k,l])=>`<button class="${PV.sub===k?'on':''}" onclick="PV.sub='${k}';pvRender()">${l}</button>`).join('')}</div>
+  <div id="pv_body"></div></div>`;
+  pvRefresh()}
+function pvRefresh(){
+  if(!$("pv_body"))return;
+  const s=$("pv_sync");if(s)s.textContent=PV.err?("⚠ "+(/permission/.test(PV.err)?"Firebase rules डालना बाकी है":PV.err)):!PV.loaded?"⏳ लोड हो रहा है…":PV.pend?`📴 ${PV.pend} एंट्री फ़ोन में रखी हैं — इंटरनेट आते ही अपने-आप सेव होंगी`:PV.cache&&!navigator.onLine?"📴 ऑफ़लाइन — एंट्री करते रहें, बाद में सिंक होंगी":"☁ सब सिंक है";
+  if(PV.err&&/permission/.test(PV.err)){$("pv_body").innerHTML=`<div class="card"><h3>एक बार का सेटअप</h3><p>Firebase console → Firestore Database → Rules में यह डालकर <b>Publish</b> दबाएँ, फिर ऐप रीफ़्रेश करें:</p><pre class="rules">${esc(RULES)}</pre><button class="btn g" onclick="navigator.clipboard.writeText(RULES).then(()=>toast('✔ कॉपी हो गया'))">कॉपी करें</button></div>`;return}
+  const f={home:pvHome,exp:pvExp,bills:pvBills,war:pvWar,bud:pvBud,pics:pvPics,docs:pvDocs,ai:pvAI}[PV.sub]||pvHome;
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pv_body .pvkeep")){pvLists();return}
+  $("pv_body").innerHTML=f();pvLists()}
+function pvChip(d){const n=pvDiff(d,pvT());return n<0?`<span class="pill p-r">${-n} दिन लेट</span>`:n===0?'<span class="pill p-r">आज</span>':n<=7?`<span class="pill p-w">${n} दिन बाकी</span>`:`<span class="pill">${n} दिन बाकी</span>`}
+const pvEmpty=t=>`<div class="muted" style="padding:8px 0">${PV.loaded?t:'⏳ लोड हो रहा है…'}</div>`;
+function pvMonths(){const m={};pvL('expense').forEach(e=>{const k=pvMk(e.date);m[k]=(m[k]||0)+(+e.amount||0)});return m}
+function pvDueN(){try{if(!pvOwner())return 0;const t=pvT();return pvL('bill').filter(b=>!b.done&&pvOk(b.due)&&pvDiff(b.due,t)<=3).length+pvL('doc').filter(d=>pvOk(d.remind)&&pvDiff(d.remind,t)<=7&&pvDiff(d.remind,t)>=0).length}catch(e){return 0}}
+
+function pvHome(){
+  const t=pvT(),cm=pvMk(t),mt=pvMonths(),pd=pvP(t);pd.setDate(1);pd.setMonth(pd.getMonth()-1);const pm=pvYmd(pd).slice(0,7),cur=mt[cm]||0,prev=mt[pm]||0;
+  const ms=[];for(let i=5;i>=0;i--){const d=pvP(t);d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(pvYmd(d).slice(0,7))}const mx=Math.max(1,...ms.map(m=>mt[m]||0));
+  const bills=pvL('bill').filter(b=>!b.done&&pvOk(b.due)).sort((a,b)=>a.due<b.due?-1:1),soon=bills.filter(b=>pvDiff(b.due,t)<=10);
+  const fixed=bills.filter(b=>+b.freq>0).reduce((s,b)=>s+(+b.amount||0)/(+b.freq),0);
+  const cats={};pvL('expense').filter(e=>pvMk(e.date)===cm).forEach(e=>{const c=e.cat||'अन्य';cats[c]=(cats[c]||0)+(+e.amount||0)});
+  const bud=pvSet().budgets||{},keys=[...new Set([...Object.keys(cats),...Object.keys(bud).filter(k=>+bud[k]>0)])].sort((a,b)=>(cats[b]||0)-(cats[a]||0)),cmx=Math.max(1,...keys.map(k=>Math.max(cats[k]||0,+bud[k]||0)));
+  const last={};pvL('expense').filter(e=>+e.again>0).forEach(e=>{const k=(e.title||'').trim().toLowerCase();if(!last[k]||e.date>last[k].date)last[k]=e});
+  const ag=Object.values(last).map(e=>({e,n:pvAddD(e.date,+e.again)})).filter(x=>pvDiff(x.n,t)<=5).sort((a,b)=>a.n<b.n?-1:1);
+  const ws=pvL('warranty').map(w=>({w,end:pvAddM(w.date,+w.months||0)})).filter(x=>{const n=pvDiff(x.end,t);return n>=0&&n<=45});
+  const ds=pvL('doc').filter(d=>pvOk(d.remind)&&pvDiff(d.remind,t)<=30).sort((a,b)=>a.remind<b.remind?-1:1);
+  const row=(a,b,c)=>`<div class="pvrow"><div><b>${a}</b><div class="muted">${b}</div></div><div style="text-align:right">${c}</div></div>`;
+  return `<div class="pvg2"><div class="card"><div class="muted">इस महीने का खर्चा (${PV_MN[+cm.slice(5)-1]} ${cm.slice(0,4)})</div><div class="pvbig">${pvRs(cur)}</div>
+   <div class="muted">${prev?`पिछले पूरे महीने में ${pvRs(prev)} — अभी तक उसका <b class="${cur>prev?'neg':''}">${Math.round(cur/prev*100)}%</b>`:'पिछले महीने का कोई रिकॉर्ड नहीं'}</div>
+   <div class="pvtr">${ms.map(m=>`<div class="${m===cm?'c':''}"><b>${(mt[m]||0)?Math.round(mt[m]).toLocaleString('en-IN'):''}</b><i style="height:${Math.max(1,(mt[m]||0)/mx*100)}%"></i><span>${PV_MN[+m.slice(5)-1]}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>आने वाले बिल और रिन्यूअल</h3>${soon.length?soon.map(b=>row(esc(b.title),esc(b.btype||'बिल')+' · '+pvFd(b.due),pvRs(b.amount)+'<br>'+pvChip(b.due))).join(''):pvEmpty(bills.length?'अगले 10 दिन में कुछ ड्यू नहीं।':'"बिल व रिन्यूअल" में बिजली, फ़ोन, EMI, बीमा, OTT वगैरह डालें।')}
+   ${fixed?`<p class="muted">हर महीने के तय ख़र्चे (औसत): <b>${pvRs(fixed)}</b> · साल भर में ${pvRs(fixed*12)}</p>`:''}</div></div>
+  <div class="pvg3"><div class="card"><h3>कहाँ खर्च हो रहा है</h3>${keys.length?keys.map(k=>{const v=cats[k]||0,b=+bud[k]||0,o=b&&v>b;return `<div class="pvcat"><div><span>${esc(k)}</span><span>${pvRs(v)}${b?` <span class="muted">/ ${pvRs(b)}</span>`:''}</span></div><div class="pvbar"><i class="${o?'o':''}" style="width:${b?Math.min(100,v/b*100):v/cmx*100}%"></i></div>${o?`<div class="neg" style="font-size:13px">बजट से ${pvRs(v-b)} ज़्यादा</div>`:''}</div>`}).join(''):pvEmpty('इस महीने अभी कोई खर्चा नहीं।')}</div>
+  <div class="card"><h3>दोबारा खरीदने का समय</h3>${ag.length?ag.map(({e,n})=>row(esc(e.title),'पिछली बार '+pvFd(e.date)+' · '+pvRs(e.amount),pvChip(n))).join(''):pvEmpty('बार-बार खरीदी जाने वाली चीज़ (राशन, दवाई, गैस) में "दोबारा कितने दिन में" भरें — यहाँ याद आएगा।')}</div>
+  <div class="card"><h3>वारंटी ख़त्म होने वाली</h3>${ws.length?ws.map(({w,end})=>row(esc(w.title),'ख़त्म: '+pvFd(end),pvChip(end))).join(''):pvEmpty('अगले 45 दिन में कोई वारंटी ख़त्म नहीं।')}</div>
+  <div class="card"><h3>दस्तावेज़ रिमाइंडर</h3>${ds.length?ds.map(d=>row(esc(d.title),esc(d.dcat||'')+' · '+pvFd(d.remind),pvChip(d.remind))).join(''):pvEmpty('अगले 30 दिन में कोई रिमाइंडर नहीं।')}</div></div>`}
+
+function pvExp(){PV.xm=PV.xm===undefined?pvT().slice(0,7):PV.xm;
+  return `<div class="pvkeep pvfl"><input type="search" id="pv_xq" placeholder="खोजें: दुकान, सामान…" value="${esc(PV.xq||'')}" oninput="PV.xq=this.value;pvLists()"><input type="month" id="pv_xm" value="${esc(PV.xm)}" oninput="PV.xm=this.value;pvLists()"><select id="pv_xc" onchange="PV.xc=this.value;pvLists()"><option value="">सभी कैटेगरी</option>${pvOpt(PV_CATS,PV.xc)}</select></div>
+  <div class="row" style="justify-content:space-between;margin:6px 0"><b id="pv_xt"></b><button class="btn g s" onclick="pvCsv()">CSV कॉपी</button></div><div class="card" id="pv_xl"></div>`}
+function pvLists(){
+  if(PV.sub==="exp"&&$("pv_xl")){const q=(PV.xq||'').toLowerCase(),m=PV.xm,c=PV.xc;
+    PV.xr=pvL('expense').filter(e=>(!m||pvMk(e.date)===m)&&(!c||e.cat===c)&&(!q||[e.title,e.shop,e.note,e.cat].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
+    $("pv_xt").textContent=`${PV.xr.length} एंट्री · कुल ${pvRs(PV.xr.reduce((s,e)=>s+(+e.amount||0),0))}`;
+    $("pv_xl").innerHTML=PV.xr.length?PV.xr.map(e=>`<div class="pvrow pvc" onclick="pvForm('expense','${esc(e.id)}')"><div><b>${esc(e.title)}</b><div class="muted">${pvFd(e.date)} · ${esc(e.cat||'')}${e.shop?' · '+esc(e.shop):''}${e.pay?' · '+esc(e.pay):''}${e.file?' · 🧾':''}</div></div><b>${pvRs(e.amount)}</b></div>`).join(''):pvEmpty('कोई खर्चा नहीं मिला।')}
+  if(PV.sub==="pics"&&$("pv_gal"))pvGal();
+  if(PV.sub==="docs"&&$("pv_dl"))pvDocList()}
+function pvCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t=['तारीख,क्या,कैटेगरी,दुकान,कैसे,रकम,नोट'].concat((PV.xr||[]).map(e=>[e.date,e.title,e.cat,e.shop,e.pay,e.amount,e.note].map(q).join(','))).join('\n');navigator.clipboard.writeText(t).then(()=>toast("✔ कॉपी हो गया — Excel में पेस्ट करें"),()=>alert("कॉपी नहीं हुआ"))}
+
+function pvBills(){const bs=pvL('bill').sort((a,b)=>((a.done?1:0)-(b.done?1:0))||(a.due<b.due?-1:1));
+  return `<div class="row" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px"><span class="muted">"भर दिया" दबाते ही खर्चा दर्ज होगा और अगली ड्यू तारीख आगे बढ़ जाएगी।</span><button class="btn" onclick="pvForm('bill')">+ बिल / रिन्यूअल</button></div>
+  <div class="card">${bs.length?bs.map(b=>`<div class="pvrow"><div class="pvc" style="flex:1" onclick="pvForm('bill','${esc(b.id)}')"><b>${esc(b.title)}</b> <span class="pill">${esc(b.btype||'बिल')}</span><div class="muted">${b.done?'भर दिया':'ड्यू: '+pvFd(b.due)} · ${PV_FQ[b.freq]||''}${+b.freq?' · साल में '+pvRs((+b.amount||0)*12/(+b.freq)):''}${b.lastPaid?' · पिछली बार '+pvFd(b.lastPaid):''}</div></div><div style="text-align:right"><b>${pvRs(b.amount)}</b><br>${b.done?'<span class="pill p-g">पूरा</span>':pvChip(b.due)+` <button class="btn s" onclick="pvPaid('${esc(b.id)}')">भर दिया</button>`}</div></div>`).join(''):pvEmpty('बिजली, पानी, गैस, फ़ोन, इंटरनेट, OTT, EMI, गाड़ी या हेल्थ बीमा — जो भी बार-बार आता है, यहाँ जोड़ें।')}</div>`}
+function pvPaid(id){const b=PV.items.get(id);if(!b)return;pvSave({id:pvId(),kind:'expense',title:b.title,amount:+b.amount||0,date:pvT(),cat:b.cat||'अन्य',shop:'',pay:'',note:(b.btype||'बिल')+' भरा',fromBill:b.id});
+  const nb={...b,lastPaid:pvT()};if(+b.freq>0)nb.due=pvAddM(b.due,+b.freq);else nb.done=true;pvSave(nb);toast("✔ भर दिया — खर्चे में जुड़ गया")}
+
+function pvWar(){const t=pvT(),ws=pvL('warranty').map(w=>({...w,end:pvAddM(w.date,+w.months||0)})).sort((a,b)=>a.end<b.end?-1:1);
+  return `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn" onclick="pvForm('warranty')">+ वारंटी</button></div><div class="card">${ws.length?ws.map(w=>{const n=pvDiff(w.end,t);return `<div class="pvrow"><div class="pvc" style="flex:1" onclick="pvForm('warranty','${esc(w.id)}')"><b>${esc(w.title)}</b><div class="muted">खरीदा ${pvFd(w.date)}${w.shop?' · '+esc(w.shop):''} · ${+w.months||0} महीने · ${pvRs(w.amount)}</div></div><div style="text-align:right"><div class="muted">${pvFd(w.end)} तक</div>${n<0?'<span class="pill">ख़त्म</span>':n<=45?pvChip(w.end):'<span class="pill p-g">चालू</span>'}${w.file?` <button class="btn g s" onclick="pvOpenFile('${esc(w.id)}')">बिल</button>`:''}</div></div>`}).join(''):pvEmpty('फ्रिज, फ़ोन, AC, लैपटॉप की वारंटी और बिल की फ़ोटो यहाँ रखें।')}</div>`}
+
+function pvBud(){const b=pvSet().budgets||{};
+  return `<div class="pvg2"><div class="card"><h3>ChatGPT से बचत के सुझाव</h3><p class="muted">पिछले 3 महीने के खर्चे, बजट और बिल देखकर।</p><button class="btn" id="pv_adb" onclick="pvAdvice()">सुझाव लो</button><div id="pv_adv" style="white-space:pre-wrap;margin-top:10px">${esc(PV.adv||'')}</div></div>
+  <div class="card pvkeep"><h3>महीने का बजट</h3><p class="muted">खाली = कोई लिमिट नहीं।</p><div class="pvbg">${PV_CATS.map((c,i)=>`<label>${esc(c)}<input type="number" min="0" inputmode="numeric" id="pv_b${i}" value="${+b[c]||''}"></label>`).join('')}</div><p><button class="btn" onclick="pvBudSave()">बजट सेव करें</button></p></div></div>`}
+function pvBudSave(){const budgets={};PV_CATS.forEach((c,i)=>{const v=+$("pv_b"+i).value;if(v>0)budgets[c]=v});pvSave({...pvSet(),id:'_settings',kind:'settings',budgets});toast("✔ बजट सेव")}
+async function pvAdvice(){const t=pvT(),ms=[];for(let i=0;i<3;i++){const d=pvP(t);d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(pvYmd(d).slice(0,7))}
+  const by={};pvL('expense').filter(e=>ms.includes(pvMk(e.date))).forEach(e=>{const m=pvMk(e.date);by[m]=by[m]||{};by[m][e.cat||'अन्य']=(by[m][e.cat||'अन्य']||0)+(+e.amount||0)});
+  const rec=pvL('bill').filter(b=>!b.done).map(b=>({title:b.title,type:b.btype,amount:b.amount,everyMonths:b.freq}));
+  if(!Object.keys(by).length&&!rec.length)return alert("पहले कुछ खर्चे और बिल जोड़ें");
+  const o=$("pv_adv"),b=$("pv_adb");b.disabled=true;o.textContent="⏳ सोच रहा है…";
+  try{PV.adv=await pvChat(`तुम एक समझदार घरेलू फ़ाइनेंस सलाहकार हो। आज ${t} है (चालू महीना अधूरा)। एक भारतीय परिवार के पिछले 3 महीने के खर्चे (कैटेगरी के हिसाब से), बजट और बार-बार आने वाले बिल नीचे हैं; सारी रकम ₹ में।
+सरल हिंदी में 5-6 छोटे, ठोस सुझाव दो: कहाँ ज़्यादा खर्च हो रहा है, कौन-सा बिल/सब्सक्रिप्शन सस्ता या बंद हो सकता है, किस कैटेगरी का बजट कितना रखें, हर महीने कितनी बचत हो सकती है। हर सुझाव नई लाइन पर "• " से, जहाँ हो सके ₹ में। कोई हेडिंग/मार्कडाउन नहीं, निवेश की सलाह नहीं।
+खर्चे: ${JSON.stringify(by)}
+बजट: ${JSON.stringify(pvSet().budgets||{})}
+बिल: ${JSON.stringify(rec)}`);o.textContent=PV.adv}catch(e){o.textContent="⚠ "+(e.message||e)}b.disabled=false}
+
+/* ---------- photos & ideas ---------- */
+function pvPics(){const all=pvL('photo'),cnt={};all.forEach(p=>cnt[p.group]=(cnt[p.group]||0)+1);
+  return `<div class="pvkeep pvfl"><input type="search" id="pv_pq" placeholder="खोजें: जगह, टैग, नोट…" value="${esc(PV.pq||'')}" oninput="PV.pq=this.value;pvLists()"><button class="btn" onclick="pvPicForm()">+ फ़ोटो जोड़ें</button></div>
+  <div class="pvtabs sm">${[['','सभी',all.length]].concat(PV_PG.filter(g=>cnt[g]).map(g=>[g,g,cnt[g]])).map(([v,l,n])=>`<button class="${PV.pf===v?'on':''}" onclick="PV.pf=this.dataset.v;pvRefresh()" data-v="${esc(v)}">${esc(l)} · ${n}</button>`).join('')}</div>
+  <p class="muted" style="margin:4px 0 8px">फ़ोटो पर दबाएँ — बड़ी खुलेगी; ← → से अगली/पिछली, अफ़सरों को आराम से दिखा सकते हैं।</p><div class="pvgal" id="pv_gal"></div>`}
+function pvGal(){const q=(PV.pq||'').toLowerCase();
+  PV.pRows=pvL('photo').filter(p=>(!PV.pf||p.group===PV.pf)&&(!q||[p.title,p.place,p.note,(p.tags||[]).join(' '),p.group].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
+  $("pv_gal").innerHTML=PV.pRows.length?PV.pRows.map((p,i)=>`<button onclick="pvView(${i})" aria-label="${esc(p.title)}">${/^data:image\//.test(p.thumb||'')?`<img loading="lazy" src="${esc(p.thumb)}" alt="">`:''}<span>${esc(p.title)}${p.place?' · '+esc(p.place):''}</span></button>`).join(''):pvEmpty('ज़रूरी फ़ोटो, या रास्ते में दिखी अच्छी चीज़ (जैसे पॉलीथीन इकट्ठा करने वाला डिब्बा) की फ़ोटो जगह और नोट के साथ जोड़ें।')}
+function pvView(i){PV.vi=i;let v=$("pv_v");if(!v){v=document.createElement('div');v.id='pv_v';v.innerHTML=`<div class="pvvi"><img id="pv_vimg" alt=""></div><div class="pvvc"><h3 id="pv_vt"></h3><div id="pv_vm" class="muted"></div><p id="pv_vn"></p></div><div class="pvvb"><button class="btn g" onclick="pvVStep(-1)">← पिछली</button><button class="btn g" onclick="pvVStep(1)">अगली →</button><button class="btn g" onclick="const p=PV.pRows[PV.vi];pvVClose();if(p)pvPicForm(p.id)">बदलें</button><button class="btn" onclick="pvVClose()">बंद करें</button></div>`;document.body.appendChild(v)}
+  v.style.display='flex';pvVShow()}
+async function pvVShow(){const p=PV.pRows[PV.vi];if(!p)return;const im=$("pv_vimg");im.src=p.thumb||'';$("pv_vt").textContent=p.title||'';$("pv_vm").textContent=[p.group,p.place,pvFd(p.date),(p.tags||[]).join(', ')].filter(Boolean).join(' · ')+`  (${PV.vi+1}/${PV.pRows.length})`;$("pv_vn").textContent=p.note||'';
+  try{const u=await pvGetUrl(p);if(PV.pRows[PV.vi]===p)im.src=u}catch(e){$("pv_vn").textContent=(p.note?p.note+'\n':'')+'(पूरी फ़ोटो: '+e.message+')'}}
+function pvVStep(n){if(!PV.pRows.length)return;PV.vi=(PV.vi+n+PV.pRows.length)%PV.pRows.length;pvVShow()}
+function pvVClose(){const v=$("pv_v");if(v)v.style.display='none'}
+document.addEventListener('keydown',e=>{const v=$("pv_v");if(v&&v.style.display==='flex'){if(e.key==='ArrowRight')pvVStep(1);if(e.key==='ArrowLeft')pvVStep(-1);if(e.key==='Escape')pvVClose()}});
+
+/* ---------- documents ---------- */
+function pvDocs(){return `<div class="pvkeep pvfl"><input type="search" placeholder="खोजें: आधार, RC, पॉलिसी…" value="${esc(PV.dq||'')}" oninput="PV.dq=this.value;pvLists()"><select onchange="PV.dc=this.value;pvLists()"><option value="">सभी कैटेगरी</option>${pvOpt(PV_DC,PV.dc)}</select><button class="btn" onclick="pvDocForm()">+ दस्तावेज़ / नोट</button></div><div class="card" id="pv_dl"></div>`}
+function pvDocList(){const q=(PV.dq||'').toLowerCase(),c=PV.dc,t=pvT();
+  const ds=pvL('doc').filter(d=>(!c||d.dcat===c)&&(!q||[d.title,d.note,d.dcat,(d.tags||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.dcat||'').localeCompare(b.dcat||'')||(a.title||'').localeCompare(b.title||''));
+  $("pv_dl").innerHTML=ds.length?ds.map(d=>`<div class="pvrow"><div class="pvc" style="flex:1" onclick="pvDocForm('${esc(d.id)}')"><b>${esc(d.title)}</b> <span class="pill">${esc(d.dcat||'')}</span><div class="muted">${esc(String(d.note||'').slice(0,140))}${(d.tags||[]).length?' · '+esc(d.tags.join(', ')):''}</div></div><div style="text-align:right">${pvOk(d.remind)?(pvDiff(d.remind,t)<0?`<span class="pill">${pvFd(d.remind)} निकल गई</span>`:pvChip(d.remind)):''}${d.file?` <button class="btn g s" onclick="pvOpenFile('${esc(d.id)}')">${/pdf/.test(d.ftype||'')?'PDF':'फ़ाइल'}</button>`:''}</div></div>`).join(''):pvEmpty('आधार, PAN, RC, पॉलिसी, प्रॉपर्टी के कागज़, डीलरशिप के सर्टिफ़िकेट — PDF या फ़ोटो रखें। बिना फ़ाइल के सिर्फ़ याद रखने वाली बात भी लिख सकते हैं।')}
+
+/* ---------- AI news ---------- */
+function pvAI(){const n=PV.items.get('_ainews'),st=pvSet();
+  return `<div class="pvg2"><div class="card"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">AI की दुनिया में क्या नया</h3><button class="btn" id="pv_nb" onclick="pvNews()">ताज़ा खबरें लाओ</button></div>
+   <p class="muted" id="pv_ni">${n?`आख़िरी बार: ${new Date(n.ts).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}${Date.now()-n.ts>864e5?' — पुरानी हो गईं, दोबारा लाएँ':''}`:'ChatGPT वेब पर पिछले 7 दिन की AI खबरें खोजकर हिंदी में बताएगा, और आपके काम में उनका क्या फ़ायदा है।'}</p>
+   ${n&&Array.isArray(n.list)?n.list.map(x=>`<div class="pvnews"><b>${esc(x.title)}</b><p>${esc(x.summary)}</p>${x.why?`<p class="pvwhy"><b>आपके लिए:</b> ${esc(x.why)}</p>`:''}<div class="muted">${esc(x.source||'')}${pvOk(x.date)?' · '+pvFd(x.date):''}${/^https:\/\//.test(x.url||'')?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">पूरी खबर</a>`:''}</div></div>`).join(''):''}</div>
+  <div class="card pvkeep"><h3>किस बारे में खबरें चाहिए</h3><textarea id="pv_top" rows="4" placeholder="जैसे: नए AI मॉडल और ऐप, बिज़नेस/दुकान के AI टूल, AI कॉलिंग, ऑटो इंडस्ट्री में AI, भारत में AI">${esc(st.topics||'')}</textarea><p><button class="btn g" onclick="pvSave({...pvSet(),id:'_settings',kind:'settings',topics:$('pv_top').value.trim()});toast('✔ सेव')">सेव करें</button></p>
+   ${n&&(n.sources||[]).length?'<div class="muted">स्रोत:</div>'+n.sources.filter(s=>/^https:\/\//.test(s.url||'')).slice(0,10).map(s=>`<div><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></div>`).join(''):''}</div></div>`}
+async function pvNews(){const b=$("pv_nb"),i=$("pv_ni");if(!navigator.onLine)return alert("खबरें लाने के लिए इंटरनेट चाहिए");b.disabled=true;i.textContent="⏳ ChatGPT वेब पर खबरें खोज रहा है… (30-60 सेकंड)";
+  try{const top=(($("pv_top")||{}).value||pvSet().topics||'').trim()||'नए AI मॉडल और ऐप, बिज़नेस में काम आने वाले AI टूल, भारत में AI';
+    const r=await pvWeb(`आज ${pvT()} है। वेब पर खोजकर पिछले 7 दिनों की AI से जुड़ी 6-8 सबसे बड़ी और काम की खबरें चुनो (नए मॉडल, ऐप/फ़ीचर, बड़े लॉन्च, भारत की खबरें)। पढ़ने वाला सॉफ़्टवेयर इंजीनियर है जो टू-व्हीलर डीलरशिप और छोटा बिज़नेस चलाता है। उसकी रुचि: ${top}।
+सिर्फ़ JSON array लौटाओ: [{"title":"हिंदी में छोटा शीर्षक","summary":"2-3 वाक्य सरल हिंदी","why":"1 वाक्य: उसके काम/बिज़नेस में फ़ायदा या असर, न हो तो ''","source":"वेबसाइट","url":"https लिंक","date":"YYYY-MM-DD"}]`);
+    const arr=pvJSON(r.text);if(!Array.isArray(arr)||!arr.length)throw new Error("खबरें समझ नहीं आईं");
+    pvSave({id:'_ainews',kind:'ainews',list:arr.slice(0,10),sources:r.src.slice(0,12)})}
+  catch(e){i.textContent="⚠ "+(e.message||e)+(/tool|web_search/i.test(String(e.message))?" — ⚙ सेटिंग में दूसरा मॉडल चुनकर देखें":"");b.disabled=false}}
+
+/* ---------- forms (one sheet) ---------- */
+function pvSheet(html){let o=$("pv_o");if(!o){o=document.createElement('div');o.id='pv_o';o.onclick=e=>{if(e.target===o)pvClose()};document.body.appendChild(o)}o.innerHTML=`<form class="pvsheet" id="pv_f" onsubmit="event.preventDefault();pvSubmit()">${html}<div class="pvmsg" id="pv_fm"></div><div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn g" id="pv_del" style="display:none" onclick="pvDelArm()">हटाएँ</button><span style="flex:1"></span><button type="button" class="btn g" onclick="pvClose()">रद्द करें</button><button class="btn" id="pv_sv">सेव करें</button></div></form>`;o.style.display='flex';setTimeout(()=>{const f=o.querySelector('input:not([type=hidden]):not([type=file])');if(f)f.focus()},40)}
+function pvClose(){const o=$("pv_o");if(o)o.style.display='none';PV.f=null}
+function pvMsg(t,bad){const m=$("pv_fm");if(m){m.textContent=t;m.className='pvmsg'+(bad?' neg':'')}}
+function pvDelArm(){const b=$("pv_del");if(!b.dataset.a){b.dataset.a=1;b.textContent='पक्का हटाएँ?';return}pvDel(PV.f.id);pvClose()}
+const pvIn=(id,l,v,t='text',x='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(v??'')}" ${x}></label>`;
+function pvForm(kind,id,pre){const it=id?PV.items.get(id):null,v=it||pre||{};PV.f={kind,id:it?it.id:'',file:v.file||'',fn:v.fn||0,ftype:v.ftype||'',fname:v.fname||'',thumb:v.thumb||'',blob:pre&&pre.blob};
+  const H={expense:'खर्चा',bill:'बिल / रिन्यूअल',warranty:'वारंटी'}[kind];
+  pvSheet(`<h3>${H} ${it?'बदलें':'जोड़ें'}</h3><div class="pvfg">
+  <label class="w">क्या है<input id="pf_t" required value="${esc(v.title||'')}" placeholder="जैसे: राशन, बिजली बिल, फ्रिज"></label>
+  ${pvIn('pf_a','रकम (₹)',v.amount,'number','min="0" step="0.01" inputmode="decimal" required')}
+  ${pvIn('pf_d',kind==='bill'?'अगली ड्यू तारीख':'तारीख',(kind==='bill'?v.due:v.date)||pvT(),'date','required')}
+  ${kind!=='warranty'?`<label>कैटेगरी<select id="pf_c">${pvOpt(PV_CATS,v.cat||(kind==='bill'?'बिजली-पानी-गैस':'किराना'))}</select></label>`:''}
+  ${kind==='bill'?`<label>किस तरह का<select id="pf_bt">${pvOpt(PV_BT,v.btype||'बिल')}</select></label><label>कितने समय में दोबारा<select id="pf_fq">${Object.entries(PV_FQ).sort((a,b)=>(+a[0]||99)-(+b[0]||99)).map(([k,l])=>`<option value="${k}"${String(v.freq??1)===k?' selected':''}>${l}</option>`).join('')}</select></label>`:''}
+  ${kind!=='bill'?pvIn('pf_s','दुकान / कहाँ से',v.shop):''}
+  ${kind==='expense'?`<label>कैसे दिया<select id="pf_p">${pvOpt(PV_PAY,v.pay||'UPI')}</select></label>${pvIn('pf_ag','दोबारा खरीदना है? (कितने दिन में)',v.again||'','number','min="0" inputmode="numeric" placeholder="जैसे 30"')}`:''}
+  ${kind!=='bill'?pvIn('pf_m','वारंटी (महीने)',v.months||'','number','min="0" inputmode="numeric" placeholder="0 = कोई नहीं"'):''}
+  ${kind!=='bill'?`<label class="w">बिल / रसीद की फ़ोटो<input id="pf_f" type="file" accept="image/*"></label><div class="w muted">${PV.f.blob?'📷 स्कैन की गई फ़ोटो जुड़ जाएगी':PV.f.file?`<a href="#" onclick="pvOpenFile('${esc(it?it.id:'')}');return false">लगी हुई फ़ोटो देखें</a> (नई चुनेंगे तो बदलेगी)`:''}</div>`:''}
+  <label class="w">नोट<textarea id="pf_n" rows="2">${esc(v.note||'')}</textarea></label></div>`);
+  if(it)$("pv_del").style.display='';if(pre&&pre.msg)pvMsg(pre.msg)}
+async function pvScan(inp){const file=inp.files[0];inp.value='';if(!file)return;
+  pvForm('expense',null,{blob:file,msg:navigator.onLine?'⏳ ChatGPT बिल पढ़ रहा है… (10-20 सेकंड)':'📴 इंटरनेट नहीं है — बिल हाथ से भरें, फ़ोटो साथ में सेव हो जाएगी'});
+  if(!navigator.onLine)return;
+  try{const b=await pvB64(await pvShrink(file,1600,.85));
+    const r=await aiRead(`यह एक भारतीय बिल, रसीद, इनवॉइस या ऑनलाइन ऑर्डर का स्क्रीनशॉट है। सिर्फ़ यह JSON लौटाओ:
+{"title":"2-5 शब्दों में क्या खरीदा/किसका बिल","shop":"दुकान/कंपनी","date":"YYYY-MM-DD या ''","total":कुल रकम number,"category":"इनमें से एक: ${PV_CATS.join(', ')}","payment":"इनमें से एक या '': ${PV_PAY.join(', ')}","warrantyMonths":number (न हो तो 0),"isRecurringBill":true अगर बिजली/पानी/गैस/फ़ोन/इंटरनेट/बीमा जैसा भरने वाला बिल है,"dueDate":"YYYY-MM-DD आख़िरी तारीख अगर लिखी हो, वरना ''"}`,b);
+    if(!r||typeof r!=='object')throw new Error("बिल पढ़ा नहीं जा सका");
+    if(r.isRecurringBill&&pvOk(r.dueDate)&&pvDiff(r.dueDate,pvT())>=0)return pvForm('bill',null,{title:r.title||r.shop||'',amount:+r.total||'',due:r.dueDate,cat:PV_CATS.includes(r.category)?r.category:'बिजली-पानी-गैस',freq:1,msg:'यह भरने वाला बिल लगता है — ड्यू तारीख के साथ डाल रहे हैं, जाँचकर सेव करें।'});
+    if(!$("pf_t"))return;$("pf_t").value=r.title||r.shop||'';$("pf_a").value=+r.total||'';if(pvOk(r.date))$("pf_d").value=r.date;if(PV_CATS.includes(r.category))$("pf_c").value=r.category;if(PV_PAY.includes(r.payment))$("pf_p").value=r.payment;$("pf_s").value=r.shop||'';if(+r.warrantyMonths>0)$("pf_m").value=+r.warrantyMonths;
+    pvMsg(+r.warrantyMonths>0?'✔ बिल पढ़ लिया, वारंटी भी मिली — सेव करने पर वारंटी लिस्ट में भी जुड़ेगी। एक बार जाँच लें।':'✔ बिल पढ़ लिया — जाँचकर सेव करें।')}
+  catch(e){pvMsg('⚠ '+(e.message||e)+' — हाथ से भर दें।',1)}}
+function pvPicForm(id){const p=id?PV.items.get(id):null;PV.f={kind:'photo',id:p?p.id:''};
+  pvSheet(`<h3>${p?'फ़ोटो की जानकारी बदलें':'फ़ोटो जोड़ें'}</h3><div class="pvfg">
+  ${p?'':'<label class="w">फ़ोटो (एक साथ कई चुन सकते हैं)<input id="pp_f" type="file" accept="image/*" multiple required></label>'}
+  <label>किस तरह की<select id="pp_g">${pvOpt(PV_PG,p?p.group:(PV.pf||PV_PG[0]))}</select></label>${pvIn('pp_d','तारीख',p?p.date:pvT(),'date')}
+  <label class="w">टाइटल<input id="pp_t" value="${esc(p?p.title:'')}" placeholder="${p?'':'खाली छोड़ें तो ChatGPT बना देगा'}"></label>
+  ${pvIn('pp_pl','जगह',p&&p.place,'text','placeholder="जैसे: ऋषिकेश, लक्ष्मण झूला"')}${pvIn('pp_tg','टैग (कॉमा से)',p?(p.tags||[]).join(', '):'','text','placeholder="सफ़ाई, पॉलीथीन, डिब्बा"')}
+  <label class="w">नोट — क्या अच्छा लगा, कहाँ लगवा सकते हैं<textarea id="pp_n" rows="3">${esc(p?p.note:'')}</textarea></label>
+  ${p?'':'<label class="w" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pp_ai" checked style="width:auto">ChatGPT से फ़ोटो पहचानकर टाइटल, टैग, विवरण भरवाएँ (इंटरनेट हो तो)</label>'}</div>`);
+  if(p)$("pv_del").style.display=''}
+function pvDocForm(id){const d=id?PV.items.get(id):null;PV.f={kind:'doc',id:d?d.id:'',file:d?d.file:'',fn:d?d.fn:0,ftype:d?d.ftype:'',fname:d?d.fname:''};
+  pvSheet(`<h3>दस्तावेज़ / याद रखने की बात</h3><div class="pvfg">
+  <label class="w">क्या है<input id="pd_t" required value="${esc(d?d.title:'')}" placeholder="जैसे: गाड़ी की RC, हेल्थ पॉलिसी, GST सर्टिफ़िकेट"></label>
+  <label>कैटेगरी<select id="pd_c">${pvOpt(PV_DC,d?d.dcat:(PV.dc||PV_DC[0]))}</select></label>${pvIn('pd_r','याद दिलाएँ (जैसे एक्सपायरी)',d&&d.remind,'date')}
+  <label class="w">फ़ाइल — PDF या फ़ोटो (ज़रूरी नहीं, 12 MB तक)<input id="pd_f" type="file" accept="application/pdf,image/*"></label>
+  ${d&&d.file?`<div class="w muted"><a href="#" onclick="pvOpenFile('${esc(d.id)}');return false">लगी हुई फ़ाइल देखें</a> (नई चुनेंगे तो बदलेगी)</div>`:''}
+  ${pvIn('pd_tg','टैग (कॉमा से)',d?(d.tags||[]).join(', '):'')}
+  <label class="w">नोट / याद रखने वाली बात<textarea id="pd_n" rows="4" placeholder="जैसे: पॉलिसी नंबर किसके पास है, एजेंट का फ़ोन, कब रिन्यू कराना है">${esc(d?d.note:'')}</textarea></label></div>`);
+  if(d)$("pv_del").style.display=''}
+async function pvSubmit(){const f=PV.f;if(!f)return;if(f.kind==='set')return setSave();const sv=$("pv_sv");sv.disabled=true;
+  try{
+    if(f.kind==='photo')return await pvPicSubmit();
+    if(f.kind==='doc'){let fi={file:f.file,fn:f.fn,ftype:f.ftype,fname:f.fname};const fl=$("pd_f").files[0];if(fl){pvMsg('⏳ फ़ाइल तैयार हो रही है…');const x=await pvPutFile(fl);fi={file:x.file,fn:x.fn,ftype:x.ftype,fname:x.fname}}
+      const old=f.id?PV.items.get(f.id):{};pvSave({...old,id:f.id||pvId(),kind:'doc',title:$("pd_t").value.trim(),dcat:$("pd_c").value,remind:$("pd_r").value,tags:pvTags($("pd_tg").value),note:$("pd_n").value.trim(),...fi});return pvClose()}
+    const k=f.kind,old=f.id?PV.items.get(f.id):{};let fi={file:f.file,fn:f.fn,ftype:f.ftype,fname:f.fname,thumb:f.thumb};
+    const fl=($("pf_f")&&$("pf_f").files[0])||f.blob;if(fl&&k!=='bill'){pvMsg('⏳ फ़ोटो तैयार हो रही है…');const x=await pvPutFile(fl);fi={file:x.file,fn:x.fn,ftype:x.ftype,fname:x.fname,thumb:x.thumb}}
+    const base={...old,id:f.id||pvId(),kind:k,title:$("pf_t").value.trim(),amount:+$("pf_a").value||0,note:$("pf_n").value.trim()};let o;
+    if(k==='expense')o={...base,date:$("pf_d").value,cat:$("pf_c").value,shop:$("pf_s").value.trim(),pay:$("pf_p").value,again:+$("pf_ag").value||0,months:+$("pf_m").value||0,...fi};
+    else if(k==='bill')o={...base,due:$("pf_d").value,cat:$("pf_c").value,btype:$("pf_bt").value,freq:+$("pf_fq").value,done:false};
+    else o={...base,date:$("pf_d").value,shop:$("pf_s").value.trim(),months:+$("pf_m").value||0,...fi};
+    pvSave(o);
+    if(k==='expense'&&o.months>0&&!f.id)pvSave({id:pvId(),kind:'warranty',title:o.title,amount:o.amount,date:o.date,shop:o.shop,months:o.months,note:o.note,...fi});
+    pvClose()}
+  catch(e){pvMsg('⚠ सेव नहीं हुआ: '+(e.message||e),1)}
+  finally{if(sv)sv.disabled=false}}
+async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("pp_d").value||pvT(),place:$("pp_pl").value.trim(),tags:pvTags($("pp_tg").value),note:$("pp_n").value.trim()};
+  if(f.id){const o=PV.items.get(f.id);pvSave({...o,...common,title:$("pp_t").value.trim()||o.title});return pvClose()}
+  const files=[...$("pp_f").files];if(!files.length)throw new Error("पहले फ़ोटो चुनें");
+  const ai=$("pp_ai").checked&&navigator.onLine,t0=$("pp_t").value.trim();
+  for(let i=0;i<files.length;i++){pvMsg(`⏳ फ़ोटो ${i+1}/${files.length}…`);const x=await pvPutFile(files[i]);let title=files.length===1?t0:'',tags=[...common.tags],note=common.note;
+    if(ai){pvMsg(`⏳ ChatGPT फ़ोटो ${i+1}/${files.length} देख रहा है…`);try{const r=await aiRead(`इस फ़ोटो को देखकर सिर्फ़ JSON लौटाओ: {"title":"3-7 शब्द हिंदी में, फ़ोटो में क्या है","tags":["3-6 छोटे हिंदी टैग"],"desc":"1-2 वाक्य हिंदी: यह क्या है, कैसे काम करता है, क्या ख़ास है"}. ${common.place?'जगह: '+common.place+'.':''} ${common.note?'यूज़र का नोट: '+common.note:''}`,x.b64);
+      if(r){if(!title)title=r.title||'';if(Array.isArray(r.tags))tags=[...new Set([...tags,...r.tags])].slice(0,10);if(r.desc)note=note?note+'\n'+r.desc:r.desc}}catch(e){}}
+    pvSave({id:pvId(),kind:'photo',...common,title:title||t0||(files[i].name||'फ़ोटो').replace(/\.[^.]+$/,''),tags,note,file:x.file,fn:x.fn,ftype:x.ftype,thumb:x.thumb})}
+  pvClose()}
+addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
+
+/* ---------- basics ---------- */
+const APP_VER="Update 1 · 19 Dec 2026",FBV="12.19.0";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){try{const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
+const lsg=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},lss=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const RULES=`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // My Wallet: every login reads and writes only its own data
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}`;
+function netShow(){const n=$("net");if(n)n.textContent=navigator.onLine?"☁ ऑनलाइन":"📴 ऑफ़लाइन"}
+addEventListener("online",netShow);addEventListener("offline",netShow);netShow();
+
+/* ---------- ChatGPT key (kept in your own Firebase, only your login can read it) ---------- */
+const OAK="mw_oak",OAM="mw_oam";
+const oaKey=()=>lsg(OAK,""),oaModel=()=>lsg(OAM,"gpt-6-luna");
+async function aiCloudLoad(){if(!PV.uid)return;try{const d=await FB.F.getDoc(FB.F.doc(FB.db,"users",PV.uid,"private","ai")),x=d.exists()?d.data():{};if(x.oak)lss(OAK,x.oak);if(x.oam)lss(OAM,x.oam)}catch(e){}}
+async function aiRead(prompt,b64){if(!oaKey())await aiCloudLoad();if(!oaKey())throw new Error("ChatGPT key नहीं जुड़ी — ⚙ सेटिंग में एक बार डालें");
+  let r;try{r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+oaKey()},
+    body:JSON.stringify({model:oaModel(),response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+b64,detail:"high"}}]}]})})}catch(e){throw new Error("इंटरनेट नहीं है")}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=String((j.error&&j.error.message)||r.status);throw new Error(r.status===401?"ChatGPT key ग़लत है":r.status===429?"OpenAI में बैलेंस/लिमिट ख़त्म":/model/i.test(m)?"मॉडल का नाम ग़लत: "+oaModel():"ChatGPT: "+m.slice(0,150))}
+  const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
+  try{return JSON.parse(t.replace(/^```(json)?|```$/g,"").trim())}catch(e){throw new Error("ChatGPT का जवाब समझ नहीं आया")}}
+
+/* ---------- settings sheet ---------- */
+function setOpen(){PV.f={kind:'set'};const k=oaKey();
+  pvSheet(`<h3>⚙ सेटिंग</h3><div class="pvfg">
+  <label class="w">ChatGPT API key ${k?'✔ जुड़ी है':'<span class="neg">नहीं जुड़ी</span>'}<input id="st_k" type="password" autocomplete="off" placeholder="${k?'•••• (बदलनी हो तो नई डालें)':'sk-…'}"></label>
+  <label class="w">मॉडल<input id="st_m" list="st_ml" value="${esc(oaModel())}"><datalist id="st_ml"><option>gpt-6-luna</option><option>gpt-6-sol</option><option>gpt-6-astra</option></datalist></label>
+  <p class="w muted" style="margin:0">Key आपके अपने Firebase में सेव होगी — सिर्फ़ आपका लॉगिन पढ़ सकता है, GitHub पर नहीं जाती। बिल पढ़ना, फ़ोटो पहचानना, सुझाव और AI खबरें इसी से चलते हैं (OpenAI का थोड़ा खर्च लगता है)।</p>
+  <div class="w muted">लॉगिन: <b>${esc((FB.auth.currentUser||{}).email||'')}</b> · Firebase: ${esc((fbCfg()||{}).projectId||'')} · ${APP_VER}</div>
+  <div class="w row"><button type="button" class="btn g s" onclick="logout()">लॉग आउट</button><button type="button" class="btn g s" onclick="navigator.clipboard.writeText(RULES).then(()=>toast('✔ Firestore rules कॉपी हो गए'))">Firestore rules कॉपी करें</button>${k?'<button type="button" class="btn g s" onclick="keyDel()">Key हटाएँ</button>':''}</div></div>`)}
+async function setSave(){const k=$("st_k").value.trim(),m=$("st_m").value.trim()||"gpt-6-luna";
+  if(k&&!/^sk-[\w-]{20,}$/.test(k))return pvMsg("यह ChatGPT key नहीं लगती (sk- से शुरू होती है)",1);
+  if(k)lss(OAK,k);lss(OAM,m);
+  FB.F.setDoc(FB.F.doc(FB.db,"users",PV.uid,"private","ai"),{oak:oaKey(),oam:m,at:Date.now()}).catch(e=>toast("⚠ क्लाउड में सेव नहीं हुई: "+(e.code||e.message)));
+  toast("✔ सेव — हर फ़ोन/कंप्यूटर पर लॉगिन करते ही लग जाएगी");pvClose()}
+function keyDel(){lss(OAK,"");FB.F.setDoc(FB.F.doc(FB.db,"users",PV.uid,"private","ai"),{oak:"",oam:oaModel(),at:Date.now()}).catch(()=>{});toast("Key हटा दी");pvClose()}
+
+/* ---------- Firebase connect + login ---------- */
+const fbCfg=()=>{try{return JSON.parse(lsg("mw_fb",""))}catch(e){return null}};
+let FB=null;
+function screen(h){$("app").innerHTML=`<div class="card auth">${h}</div>`}
+function setup(msg){screen(`<h2>पहली बार: Firebase जोड़ें</h2>${msg?`<p class="neg">${esc(msg)}</p>`:''}
+  <p class="muted">Firebase console → अपना My Wallet वाला project → Project settings → Your apps → Web app → <b>firebaseConfig = { … }</b> वाला पूरा हिस्सा कॉपी करके यहाँ पेस्ट करें। यह एक बार ही करना है, इस फ़ोन/कंप्यूटर पर याद रहेगा।</p>
+  <textarea id="fb_t" rows="8" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, … };"></textarea>
+  <p><button class="btn" onclick="setupSave()">जोड़ें</button></p>`)}
+function setupSave(){const t=$("fb_t").value,o={};["apiKey","authDomain","projectId","storageBucket","messagingSenderId","appId"].forEach(k=>{const m=t.match(new RegExp(k+"[\"']?\\s*:\\s*[\"']([^\"']+)[\"']"));if(m)o[k]=m[1]});
+  if(!o.apiKey||!o.projectId||!o.appId)return setup("पूरा firebaseConfig नहीं मिला — apiKey, projectId, appId होने चाहिए");lss("mw_fb",JSON.stringify(o));boot()}
+async function boot(){
+  if(!fbCfg())return setup();
+  try{const b=`https://www.gstatic.com/firebasejs/${FBV}/`;
+    const [A,U,F]=await Promise.all(["app","auth","firestore"].map(m=>import(b+"firebase-"+m+".js")));
+    const app=A.initializeApp(fbCfg()),auth=U.getAuth(app);
+    let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+    FB={A,U,F,auth,db};
+  }catch(e){return screen(`<h2>इंटरनेट नहीं है</h2><p>पहली बार खोलने के लिए इंटरनेट चाहिए। एक बार खुलने के बाद ऐप बिना नेट के भी चलेगी।</p><button class="btn" onclick="location.reload()">फिर कोशिश करें</button>`)}
+  FB.U.onAuthStateChanged(FB.auth,u=>{if(u){if(PV.uid&&PV.uid!==u.uid)location.reload();pvBoot();aiCloudLoad();pvRender()}else{PV.uid="";login()}});
+}
+function login(msg=""){screen(`<h2>👛 My Wallet – लॉगिन</h2>${msg?`<p class="neg">${esc(msg)}</p>`:""}
+  <form onsubmit="doLogin(event)"><label>ईमेल<input id="l_e" type="email" autocomplete="username" autocapitalize="none" required></label>
+  <label>पासवर्ड<input id="l_p" type="password" autocomplete="current-password" required></label>
+  <p><button class="btn" id="l_b">लॉगिन</button></p></form>
+  <p class="muted">Firebase: ${esc((fbCfg()||{}).projectId||'')} · <a href="#" onclick="forgot();return false">पासवर्ड भूल गए?</a> · <a href="#" onclick="if(confirm('Firebase की जानकारी हटाकर दोबारा जोड़नी है?')){lss('mw_fb','');location.reload()}return false">Firebase बदलें</a></p>`)}
+const authMsg=e=>{const c=(e&&e.code)||"";return /invalid|wrong-password|user-not-found/.test(c)?"ईमेल या पासवर्ड ग़लत है":/too-many/.test(c)?"बहुत बार कोशिश हुई, थोड़ा रुकें":/network/.test(c)?"इंटरनेट नहीं है":/operation-not-allowed/.test(c)?"Firebase → Authentication में Email/Password चालू करें":"लॉगिन नहीं हुआ ("+(c||e)+")"};
+async function doLogin(e){e.preventDefault();$("l_b").disabled=true;$("l_b").textContent="⏳";try{await FB.U.signInWithEmailAndPassword(FB.auth,$("l_e").value.trim(),$("l_p").value)}catch(er){login(authMsg(er))}}
+async function forgot(){const em=$("l_e").value.trim();if(!em)return alert("पहले ऊपर ईमेल लिखें");try{await FB.U.sendPasswordResetEmail(FB.auth,em);alert("पासवर्ड बदलने का लिंक "+em+" पर भेजा (Spam भी देखें)")}catch(er){alert(authMsg(er))}}
+async function logout(){if(!confirm("लॉग आउट करें?"))return;try{PV.unsub&&PV.unsub()}catch(e){}lss(OAK,"");try{await FB.U.signOut(FB.auth)}catch(e){}location.reload()}
+
+boot();
+try{if("serviceWorker"in navigator&&/^https:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn("sw",e)))}catch(e){}
+</script>
+</body>
+</html>
