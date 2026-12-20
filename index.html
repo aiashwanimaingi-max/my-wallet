@@ -166,6 +166,22 @@ input,select,textarea{background:#1a1316;border-color:#3b2b31;color:var(--ink)}
 .nsr:empty{display:none}
 .nsrc{background:#ffffff0a;border:1px solid #ffffff26;border-left:5px solid var(--red);border-radius:10px;padding:14px;margin:12px 0}
 .nsrt{white-space:pre-wrap;margin-top:8px;line-height:1.6}
+
+.pvnav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+@media(max-width:820px){.pvnav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pvtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:10px 4px;border-radius:16px;border:1px solid #ffffff1c;background:#ffffff08;color:var(--ink);cursor:pointer;font:inherit}
+.pvtile i{font-style:normal;font-size:24px;line-height:1}
+.pvtile span{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.15}
+.pvtile:hover{background:#ffffff12}
+.pvtile.on{background:linear-gradient(180deg,#e5383b,#b81f2c);border-color:transparent;color:#fff;box-shadow:0 3px 12px #b81f2c55}
+.fh{margin:14px 0 6px;font-size:15px;color:var(--red);font-weight:800}
+.fl{list-style:none;margin:6px 0;padding:0;display:grid;gap:8px}
+.fl li{background:#ffffff08;border:1px solid #ffffff1c;border-radius:12px;padding:10px 12px;line-height:1.55}
+.fl li b{display:block;font-size:16px;margin-bottom:2px}
+.fadv{background:#3a2410;border:1px solid #c98a2a;border-radius:10px;padding:10px 12px}
+.lnk{display:inline-block;font-size:12px;padding:1px 8px;margin:2px 2px 0 0;border-radius:99px;border:1px solid #ffffff33;color:var(--ink);text-decoration:none;white-space:nowrap}
+.fsrc{margin-top:10px;line-height:2}
+.nsrt p{margin:6px 0}
 </style>
 </head>
 <body>
@@ -183,7 +199,7 @@ const PV_DC=['ID cards','Property','Vehicle','Insurance','Bank / Tax','Medical',
 const PV_BT=['Bill','Subscriptions','EMI','Insurance','Rent','Other'];
 const PV_FQ={1:'Monthly',2:'Every 2 months',3:'Every 3 months',6:'Every 6 months',12:'Yearly',0:'Only once'};
 const PV_MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const PV_SUBS=[["home","Home"],["exp","Expenses"],["bills","Bills & Renewals"],["war","Warranty"],["bud","Budget & Tips"],["pics","Photos & Ideas"],["docs","Documents"],["ai","AI News"]];
+const PV_SUBS=[["home","Home","🏠"],["ai","AI News","📰"],["exp","Expenses","💸"],["bills","Bills","🧾"],["war","Warranty","🛡️"],["bud","Budget","📊"],["pics","Photos","📷"],["docs","Documents","📁"]];
 const pvOwner=()=>!!PV.uid;
 const pvRs=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
 const pvP=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return new Date(y||2000,(m||1)-1,d||1)};
@@ -261,7 +277,7 @@ function pvRender(){
     pvBoot();
   $("app").innerHTML=`<div id="pv"><div class="pvh"><div><div class="pvs" id="pv_sync"></div></div>
   <div class="pvacts"><button class="btn" onclick="pvForm('expense')">+ Expense</button><button class="btn g" onclick="setOpen()" aria-label="Settings">⚙</button><label class="btn g" style="cursor:pointer">📷 Scan a bill<input type="file" accept="image/*" hidden onchange="pvScan(this)"></label></div></div>
-  <div class="pvtabs">${PV_SUBS.map(([k,l])=>`<button class="${PV.sub===k?'on':''}" onclick="PV.sub='${k}';pvRender()">${l}</button>`).join('')}</div>
+  <nav class="pvnav">${PV_SUBS.map(([k,l,ic])=>`<button class="pvtile${PV.sub===k?' on':''}" onclick="PV.sub='${k}';pvRender()" aria-current="${PV.sub===k}"><i>${ic}</i><span>${l}</span></button>`).join('')}</nav>
   <div id="pv_body"></div></div>`;
   pvRefresh()}
 function pvRefresh(){
@@ -406,16 +422,31 @@ async function pvNSearch(){const q=(($("pv_nq")||{}).value||'').trim(),box=$("pv
   b.disabled=true;box.innerHTML=`<div class="nsrc"><p class="muted">⏳ ChatGPT वेब पर "${esc(q)}" खोज रहा है… (20-60 सेकंड)</p></div>`;
   const L=PV.nlang,lang=L==='en'?'simple English':L==='hi'?'simple Hindi (Devanagari; keep product names in English)':'simple Hindi (Devanagari) first, then the same answer briefly in English';
   try{const r=await pvWeb(`Today is ${pvT()}. The user is a software engineer in India who runs a two-wheeler dealership and a small business. Search the web and answer this question: "${q}".
-Answer in ${lang}. If it asks for the best tools/apps, give the top 4-6 options with: name, what it is good for, price in Indian rupees (₹, approx; say if free), and one line on why it fits him. Keep it practical and short, plain text (no markdown tables), with each option on its own line starting with "• ". End with one line of advice.`);
+Answer in ${lang}. If it asks for the best tools/apps, give the top 4-6 options with: name, what it is good for, price in Indian rupees (₹, approx; say if free), and one line on why it fits him. Format strictly: each option on its own line as "• Name — what it is good for; price in ₹; why it fits him". Do NOT put any links or URLs in the text (sources are shown separately). No markdown tables, no bold. If both languages, put a line "हिंदी" before the Hindi part and a line "English" before the English part. End with one line starting "सलाह:" (or "Advice:" in English).`);
     const src=(r.src||[]).filter(s=>/^https:\/\//.test(s.url||'')).slice(0,8);
     PV.nsr={q,text:r.text,src};PV.nq=q;box.innerHTML=pvNSrHtml();pvNList()}
   catch(e){box.innerHTML=`<div class="nsrc"><p class="neg">⚠ ${esc(e.message||e)}</p></div>`}
   b.disabled=false}
-function pvNSrHtml(){const r=PV.nsr;if(!r)return '';return `<div class="nsrc"><div class="row" style="justify-content:space-between"><b>🔎 ${esc(r.q)}</b><button class="btn g s" onclick="PV.nsr=null;$('pv_nsr').innerHTML=''">✕ बंद करें</button></div><div class="nsrt">${esc(String(r.text||'').replace(/\*\*/g,'').replace(/^#+\s*/gm,''))}</div>${r.src.length?'<div class="muted" style="margin-top:8px">स्रोत:</div>'+r.src.map(s=>`<div><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></div>`).join(''):''}<p class="muted" style="margin:8px 0 0">और पूछना हो तो नीचे "ChatGPT से पूछिए" भी इस्तेमाल कर सकते हैं।</p></div>`}
+
+function pvLinkName(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'link'}}
+function pvCleanUrl(u){try{const x=new URL(u);[...x.searchParams.keys()].forEach(k=>{if(/^utm_|^ref$|^fbclid$|^gclid$/i.test(k))x.searchParams.delete(k)});return x.toString()}catch(e){return u}}
+function pvFmt(t){t=String(t||'').replace(/\r/g,'');
+  const links=[];t=t.replace(/\(?\[([^\]]{1,80})\]\((https?:\/\/[^)\s]+)\)\)?/g,(m,l,u)=>{links.push([l,u]);return '\u0001'+(links.length-1)+'\u0002'});
+  t=t.replace(/\(?(https?:\/\/[^\s)]+)\)?/g,(m,u)=>{links.push([pvLinkName(u),u]);return '\u0001'+(links.length-1)+'\u0002'});
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\u0001(\d+)\u0002/g,(m,n)=>{const[l,u]=links[+n];return /^https:\/\//.test(u)?`<a class="lnk" href="${esc(pvCleanUrl(u))}" target="_blank" rel="noopener">${esc(String(l).replace(/^www\./,''))} ↗</a>`:''});
+  const out=[];let list=null;
+  t.split('\n').forEach(raw=>{const ln=raw.trim();
+    if(!ln){list=null;return}
+    if(/^#{1,4}\s+/.test(ln)||/^(हिंदी|हिन्दी|Hindi|English|अंग्रेज़ी)\s*:?$/i.test(ln.replace(/\*\*/g,''))){list=null;out.push(`<h4 class="fh">${inl(ln.replace(/^#+\s*/,'').replace(/\*\*/g,'').replace(/:$/,''))}</h4>`);return}
+    const m=ln.match(/^(?:[•\-\*]|\d+[.)])\s+(.*)$/);
+    if(m){if(!list){list=[];out.push(list)}let body=m[1],head='';const d=body.match(/^\*{0,2}([^—:–]{2,60}?)\*{0,2}\s*[—:–]\s+(.*)$/);if(d){head=d[1];body=d[2]}list.push(`<li>${head?`<b>${inl(head)}</b>`:''}<span>${inl(body)}</span></li>`);return}
+    list=null;out.push(/^(मेरी सलाह|सलाह|Advice|Tip)/i.test(ln)?`<p class="fadv">${inl(ln)}</p>`:`<p>${inl(ln)}</p>`)});
+  return out.map(x=>Array.isArray(x)?`<ul class="fl">${x.join('')}</ul>`:x).join('')}
+function pvNSrHtml(){const r=PV.nsr;if(!r)return '';return `<div class="nsrc"><div class="row" style="justify-content:space-between"><b>🔎 ${esc(r.q)}</b><button class="btn g s" onclick="PV.nsr=null;$('pv_nsr').innerHTML=''">✕ बंद करें</button></div><div class="nsrt">${pvFmt(r.text)}</div>${r.src.length?'<div class="fsrc"><span class="muted">स्रोत / Sources:</span> '+r.src.map(s=>`<a class="lnk" href="${esc(pvCleanUrl(s.url))}" target="_blank" rel="noopener">${esc(pvLinkName(s.url))} ↗</a>`).join(' ')+'</div>':''}<p class="muted" style="margin:8px 0 0">और पूछना हो तो नीचे "ChatGPT से पूछिए" भी इस्तेमाल कर सकते हैं।</p></div>`}
 function pvNToggle(id){const r={...pvNRead()};if(r[id])delete r[id];else r[id]=1;pvSave({id:'_airead',kind:'airead',ids:r})}
 function pvNExplain(id){const d=pvNData()||{items:[]};let x=d.items.find(i=>i.id===id);if(!x&&id==='lead'&&d.lead)x={title:d.lead.title,summary:d.lead.body||'',source:'',date:''};if(!x)return;const tt=x.title_en||x.headline_en||x.title||x.title_hi||x.headline_hi||'',ss=x.summary_en||x.summary||x.summary_hi||'';$("pv_aq").value=(PV.nlang==='en'?'Explain this story simply and what it means for an ordinary person or small business owner: ':'यह ख़बर आसान भाषा में समझाओ और बताओ इसका आम आदमी या छोटे कारोबारी के लिए क्या मतलब है: ')+tt;pvAsk('Story: '+tt+'\nSummary: '+ss+'\nSource: '+(x.source||'')+(x.date?' ('+x.date+')':''));$("pv_ao").scrollIntoView({behavior:'smooth',block:'center'})}
 async function pvAsk(ctx){const q=($("pv_aq").value||'').trim();if(!q)return;const o=$("pv_ao"),b=$("pv_ab");o.style.display='block';o.textContent='⏳ सोच रहा है…';b.disabled=true;
-  try{o.textContent=await pvChat(`You explain AI news simply. ${PV.nlang==='en'?'Answer in simple English, 120-200 words;':PV.nlang==='both'?'Answer in simple Hindi (Devanagari), 100-150 words, then a short English summary of 2-3 lines;':'Answer in simple Hindi (Devanagari script), 120-200 words;'} technical terms may stay in English but explain them. Use Indian rupees (₹) for any money. If the question is about something recent that is not in the context below, say so and suggest opening the story link.\n${ctx?'\nContext:\n'+ctx+'\n':''}\nQuestion: ${q}`)}catch(e){o.textContent='⚠ '+(e.message||e)}b.disabled=false}
+  try{o.innerHTML=pvFmt(await pvChat(`You explain AI news simply. ${PV.nlang==='en'?'Answer in simple English, 120-200 words;':PV.nlang==='both'?'Answer in simple Hindi (Devanagari), 100-150 words, then a short English summary of 2-3 lines;':'Answer in simple Hindi (Devanagari script), 120-200 words;'} technical terms may stay in English but explain them. Use Indian rupees (₹) for any money. If the question is about something recent that is not in the context below, say so and suggest opening the story link.\n${ctx?'\nContext:\n'+ctx+'\n':''}\nQuestion: ${q}`))}catch(e){o.textContent='⚠ '+(e.message||e)}b.disabled=false}
 async function pvNews(){const b=$("pv_nb"),i=$("pv_ni");if(!navigator.onLine)return alert("Internet is needed to fetch news");b.disabled=true;i.textContent="⏳ ChatGPT वेब पर ख़बरें खोज रहा है, हिंदी और English दोनों में… (1-2 मिनट)";
   try{const top=(($("pv_top")||{}).value||pvSet().topics||'').trim()||'new AI models and apps, AI tools useful for business, AI in India';
     const r=await pvWeb(`Today is ${pvT()}. Search the web for the most important AI news of the last 7 days (new models, apps/features, launches, India, safety, policy, business, research). The reader is a software engineer in India who runs a two-wheeler dealership and a small business. Interests: ${top}.
@@ -507,7 +538,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 10 · 19 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 11 · 20 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
