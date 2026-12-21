@@ -182,6 +182,10 @@ input,select,textarea{background:#1a1316;border-color:#3b2b31;color:var(--ink)}
 .lnk{display:inline-block;font-size:12px;padding:1px 8px;margin:2px 2px 0 0;border-radius:99px;border:1px solid #ffffff33;color:var(--ink);text-decoration:none;white-space:nowrap}
 .fsrc{margin-top:10px;line-height:2}
 .nsrt p{margin:6px 0}
+
+.nhb::after{content:" ▾";color:var(--mute);font-size:.8em}
+.nhb.open::after{content:" ▴"}
+.nacts .nclose{background:#e0313f22;border-color:#e0313f88}
 </style>
 </head>
 <body>
@@ -411,8 +415,8 @@ function pvNList(){const n=pvNData();if(!n||!$("pv_nlist"))return;const rd=pvNRe
   $("pv_ncnt").textContent=`${rows.length} ख़बरें · ${items.filter(x=>!rd[x.id]).length} अनपढ़ी`;
   const used=new Set();let k=0,html='';const num={};
   PV_NGROUPS.forEach(([g,f])=>{const gs=rows.filter(x=>!used.has(x.id)&&f(x));if(!gs.length)return;gs.forEach(x=>used.add(x.id));
-    html+=`<h3 class="ngh">${g}</h3><ol class="nhl" start="${k+1}">`+gs.map(x=>{k++;num[x.id]=k;const open=PV.nopen===x.id;return `<li class="${rd[x.id]?'read':''}"><button class="nhb" onclick="PV.nopen=PV.nopen==='${esc(x.id)}'?'':'${esc(x.id)}';pvNList()" aria-expanded="${open}">${(()=>{const h=pvNT(x,'headline').a?pvNT(x,'headline'):pvNT(x,'title');return `<b>${esc(h.a)}</b>${(x.why||x.why_hi||x.why_en)?' <span class="nstar" title="आपके काम की">★</span>':''}${h.b?`<span class="nen">${esc(h.b)}</span>`:''}`})()}</button>
-      ${open?`<div class="nbody"><div class="nm"><span class="nc">${esc(PV_NCH[x.cat]||x.cat)}</span>${pvOk(x.date)?`<span>${pvFd(x.date)}</span>`:''}<span>· ${esc(x.source||'')}</span></div>${pvNH(x,'summary','p')}${(()=>{const w=pvNT(x,'why');return w.a?`<p class="pvwhy"><b>आपके लिए / For you:</b> ${esc(w.a)}${w.b?`<br><span class="nen">${esc(w.b)}</span>`:''}</p>`:''})()}<div class="nacts">${/^https:\/\//.test(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener">पूरी ख़बर ↗</a>`:''}<button onclick="pvNToggle('${esc(x.id)}')">${rd[x.id]?'अनपढ़ी करें':'पढ़ ली ✓'}</button><button onclick="pvNExplain('${esc(x.id)}')">आसान भाषा में समझाओ</button></div></div>`:''}</li>`}).join('')+'</ol>'});
+    html+=`<h3 class="ngh">${g}</h3><ol class="nhl" start="${k+1}">`+gs.map(x=>{k++;num[x.id]=k;const open=PV.nopen===x.id;return `<li class="${rd[x.id]?'read':''}"><button class="nhb${open?' open':''}" onclick="PV.nopen=PV.nopen==='${esc(x.id)}'?'':'${esc(x.id)}';pvNList()" aria-expanded="${open}">${(()=>{const h=pvNT(x,'headline').a?pvNT(x,'headline'):pvNT(x,'title');return `<b>${esc(h.a)}</b>${(x.why||x.why_hi||x.why_en)?' <span class="nstar" title="आपके काम की">★</span>':''}${h.b?`<span class="nen">${esc(h.b)}</span>`:''}`})()}</button>
+      ${open?`<div class="nbody"><div class="nm"><span class="nc">${esc(PV_NCH[x.cat]||x.cat)}</span>${pvOk(x.date)?`<span>${pvFd(x.date)}</span>`:''}<span>· ${esc(x.source||'')}</span></div>${pvNH(x,'summary','p')}${(()=>{const w=pvNT(x,'why');return w.a?`<p class="pvwhy"><b>आपके लिए / For you:</b> ${esc(w.a)}${w.b?`<br><span class="nen">${esc(w.b)}</span>`:''}</p>`:''})()}<div class="nacts">${/^https:\/\//.test(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener">पूरी ख़बर ↗</a>`:''}<button onclick="pvNToggle('${esc(x.id)}')">${rd[x.id]?'अनपढ़ी करें':'पढ़ ली ✓'}</button><button onclick="pvNExplain('${esc(x.id)}')">आसान भाषा में समझाओ</button><button class="nclose" onclick="PV.nopen='';pvNList()">▲ बंद करें</button></div></div>`:''}</li>`}).join('')+'</ol>'});
   const best=rows.filter(x=>x.why||x.why_hi||x.why_en).sort((a,b)=>(b.useful||0)-(a.useful||0)).slice(0,3).map(x=>'#'+num[x.id]);
   if($("pv_nsr")&&PV.nsr&&!$("pv_nsr").innerHTML)$("pv_nsr").innerHTML=pvNSrHtml();
   $("pv_nlist").innerHTML=rows.length?(best.length?`<p class="nbest">★ आपके काम की सबसे ज़रूरी: <b>${best.join(', ')}</b></p>`:'')+html+'<p class="muted">पूरी ख़बर पढ़ने के लिए हेडलाइन पर दबाएँ।</p>':(q&&PV.nsr&&PV.nsr.q===PV.nq?'':q?`<p class="muted">ऐप की ख़बरों में "${esc(PV.nq)}" नहीं मिला — <b>🔎 खोजें</b> दबाएँ, ChatGPT वेब पर ढूँढेगा।</p>`:'<p class="muted">इस फ़िल्टर में कोई ख़बर नहीं।</p>')}
@@ -538,7 +542,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 12 · 21 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 13 · 21 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
