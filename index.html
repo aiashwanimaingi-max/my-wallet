@@ -186,6 +186,26 @@ input,select,textarea{background:#1a1316;border-color:#3b2b31;color:var(--ink)}
 .nhb::after{content:" ▾";color:var(--mute);font-size:.8em}
 .nhb.open::after{content:" ▴"}
 .nacts .nclose{background:#e0313f22;border-color:#e0313f88}
+
+/* New Apps (Update 14) */
+.apg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
+.apc{display:flex;flex-direction:column;gap:9px;overflow:hidden}.apc p{margin:0}.apc.off{opacity:.55}
+.apv{position:relative;display:flex;align-items:center;justify-content:center;margin:-14px -14px 0;aspect-ratio:16/9;border:0;padding:0;background:linear-gradient(140deg,#4a0d19,#1d1013);color:#fff;cursor:pointer;font:inherit;text-decoration:none;overflow:hidden}
+.apv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.apv span{position:relative;background:#000c;border:1px solid #fff6;border-radius:99px;padding:9px 16px;font-weight:700}
+.apv:focus-visible{outline-offset:-4px}
+.app{background:#ffffff0a;border-radius:10px;padding:8px 10px}.app b{color:#ffd166}
+.aps{background:#ffffff08;border:1px solid #ffffff1c;border-radius:12px;padding:10px 12px}.aps ol{margin:0 0 8px;padding-left:1.4em}
+.apq{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px dashed #ffffff44;border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.apb .btn{flex:1 1 130px}
+.apr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.apr button{font:inherit;font-size:12.5px;line-height:1.25;min-height:44px;padding:4px;border-radius:10px;border:1px solid #ffffff26;background:none;color:var(--ink);cursor:pointer}.apr button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+#pv_ap{position:fixed;inset:0;z-index:96;background:#0a0607f7;display:none;align-items:center;justify-content:center;padding:12px}
+.apbox{width:min(960px,100%);max-height:100%;overflow:auto;display:grid;gap:10px}.apbox h3{margin:0;color:#fff}
+.apf{aspect-ratio:16/9;max-height:70vh;background:#000;border-radius:12px;overflow:hidden}.apf iframe{width:100%;height:100%;border:0;display:block}
+@media(min-width:821px){.pvnav{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(max-width:820px){.pvnav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.apc .pvwhy{color:#ffd166}
+@media(max-width:700px){#pv_apq{flex:1 1 100%}.pvfl [data-ab]{flex:1 1 150px}}
 </style>
 </head>
 <body>
@@ -203,7 +223,7 @@ const PV_DC=['ID cards','Property','Vehicle','Insurance','Bank / Tax','Medical',
 const PV_BT=['Bill','Subscriptions','EMI','Insurance','Rent','Other'];
 const PV_FQ={1:'Monthly',2:'Every 2 months',3:'Every 3 months',6:'Every 6 months',12:'Yearly',0:'Only once'};
 const PV_MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const PV_SUBS=[["home","Home","🏠"],["ai","AI News","📰"],["exp","Expenses","💸"],["bills","Bills","🧾"],["war","Warranty","🛡️"],["bud","Budget","📊"],["pics","Photos","📷"],["docs","Documents","📁"]];
+const PV_SUBS=[["home","Home","🏠"],["ai","AI News","📰"],["apps","New Apps","🧪"],["exp","Expenses","💸"],["bills","Bills","🧾"],["war","Warranty","🛡️"],["bud","Budget","📊"],["pics","Photos","📷"],["docs","Documents","📁"]];
 const pvOwner=()=>!!PV.uid;
 const pvRs=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
 const pvP=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return new Date(y||2000,(m||1)-1,d||1)};
@@ -288,7 +308,7 @@ function pvRefresh(){
   if(!$("pv_body"))return;
   const s=$("pv_sync");if(s)s.textContent=PV.err?("⚠ "+(/permission/.test(PV.err)?"Firebase rules not added yet":PV.err)):!PV.loaded?"⏳ Loading…":PV.pend?`📴 ${PV.pend} entries saved on this device — they will sync when internet returns`:PV.cache&&!navigator.onLine?"📴 Offline — keep adding entries, they will sync later":"☁ All synced";
   if(PV.err&&/permission/.test(PV.err)){$("pv_body").innerHTML=`<div class="card"><h3>One-time setup</h3><p>Put this in Firebase console → Firestore Database → Rules and press <b>Publish</b> , then refresh the app:</p><pre class="rules">${esc(RULES)}</pre><button class="btn g" onclick="navigator.clipboard.writeText(RULES).then(()=>toast('✔ Copied'))">Copy</button></div>`;return}
-  const f={home:pvHome,exp:pvExp,bills:pvBills,war:pvWar,bud:pvBud,pics:pvPics,docs:pvDocs,ai:pvAI}[PV.sub]||pvHome;
+  const f={home:pvHome,exp:pvExp,bills:pvBills,war:pvWar,bud:pvBud,pics:pvPics,docs:pvDocs,ai:pvAI,apps:pvAppsTab}[PV.sub]||pvHome;
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pv_body .pvkeep")){pvLists();return}
   $("pv_body").innerHTML=f();pvLists()}
 function pvChip(d){const n=pvDiff(d,pvT());return n<0?`<span class="pill p-r">${-n} days late</span>`:n===0?'<span class="pill p-r">Today</span>':n<=7?`<span class="pill p-w">${n} days left</span>`:`<span class="pill">${n} days left</span>`}
@@ -331,7 +351,8 @@ function pvLists(){
     $("pv_xl").innerHTML=PV.xr.length?PV.xr.map(e=>`<div class="pvrow pvc" onclick="pvForm('expense','${esc(e.id)}')"><div><b>${esc(e.title)}</b><div class="muted">${pvFd(e.date)} · ${esc(e.cat||'')}${e.shop?' · '+esc(e.shop):''}${e.pay?' · '+esc(e.pay):''}${e.file?' · 🧾':''}</div></div><b>${pvRs(e.amount)}</b></div>`).join(''):pvEmpty('No expenses found.')}
   if(PV.sub==="pics"&&$("pv_gal"))pvGal();
   if(PV.sub==="docs"&&$("pv_dl"))pvDocList();
-  if(PV.sub==="ai"&&$("pv_nlist"))pvNList()}
+  if(PV.sub==="ai"&&$("pv_nlist"))pvNList();
+  if(PV.sub==="apps"&&$("pv_apl"))pvAppList()}
 function pvCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t=['Date,Item,Category,Shop,Paid by,Amount,Note'].concat((PV.xr||[]).map(e=>[e.date,e.title,e.cat,e.shop,e.pay,e.amount,e.note].map(q).join(','))).join('\n');navigator.clipboard.writeText(t).then(()=>toast("✔ Copied — paste into Excel"),()=>alert("Copy failed"))}
 
 function pvBills(){const bs=pvL('bill').sort((a,b)=>((a.done?1:0)-(b.done?1:0))||(a.due<b.due?-1:1));
@@ -465,6 +486,114 @@ Give 4-8 launches and 12-20 items, newest first.`);
     pvSave({id:'_airead',kind:'airead',ids:{}})}
   catch(e){i.textContent="⚠ "+(e.message||e)+(/tool|web_search/i.test(String(e.message))?" — try another model in ⚙ Settings":"");b.disabled=false}}
 
+/* ---------- New Apps: see a new app working, then try it with one separate test Gmail ---------- */
+const PV_ASEED=[
+{id:"app_seed_muse",name:"Muse",by:"Meta",date:"2026-12-16",url:"https://muse.ai/",vid:"Sq0jAWwL7pA",login:"other",hindi:"",
+ what_hi:"निजी AI सहायक जो सिर्फ़ जवाब नहीं देता, काम भी करता है: यात्रा की योजना, ख़रीदारी, ईमेल लिखना। भारत में iPhone ऐप और WhatsApp पर आ गया है; Android ऐप अभी आना बाकी है।",what_en:"A personal AI agent that does tasks: trip plans, shopping, emails. In India on iPhone and WhatsApp; Android app is still to come.",
+ use_hi:"रोज़ के याद दिलाने वाले काम, यात्रा की योजना और ईमेल का मसौदा।",use_en:"Daily reminders, trip planning and email drafts.",
+ price_hi:"मुफ़्त; ज़्यादा इस्तेमाल पर ₹1,799 या ₹8,999 महीना",price_en:"Free; heavier use ₹1,799 or ₹8,999 a month",
+ warn_hi:"यह आपकी ओर से ख़रीदारी और ईमेल कर सकता है। आज़माते समय कार्ड, UPI या अपनी असली Gmail न जोड़ें।",warn_en:"It can buy and send email for you. While testing, do not connect a card, UPI or your real Gmail.",
+ steps_hi:["पहले ऊपर का हिंदी वीडियो देखें","iPhone पर App Store से Muse लें, या WhatsApp पर इस्तेमाल करें","नीचे लिखा सवाल भेजकर देखें"],steps_en:["Watch the Hindi video first","Get Muse from the App Store on iPhone, or use it on WhatsApp","Send the sample question below"],
+ prompt:"यमुनानगर से ऋषिकेश की 2 दिन की यात्रा की योजना बनाओ, कुल खर्च ₹8,000 के अंदर। कुछ बुक मत करना, सिर्फ़ योजना बताओ।"},
+{id:"app_seed_nb3",name:"Nano Banana 3 (Gemini)",by:"Google",date:"2026-12-08",url:"https://gemini.google.com/",vid:"RUnmuAvYsqM",login:"google",hindi:"yes",
+ what_hi:"फ़ोटो बनाने और सुधारने का टूल। फ़ोटो की एक ही चीज़ चुनकर उसे हटाएँ, हिलाएँ या बदलें; बाकी फ़ोटो वैसी ही रहती है।",what_en:"Make and edit photos. Pick one object and move, change or remove it; the rest stays the same.",
+ use_hi:"त्योहार के पोस्टर, ऑफ़र के बैनर और फ़ोटो से फालतू चीज़ हटाने के लिए।",use_en:"Festival posters, offer banners, removing unwanted things from a photo.",
+ price_hi:"मुफ़्त, पर रोज़ की सीमा है",price_en:"Free, with a daily limit",
+ warn_hi:"",warn_en:"",
+ steps_hi:["gemini.google.com खोलें और टेस्ट Gmail से लॉगिन करें","फ़ोटो या इमेज बनाने वाला हिस्सा चुनें","नीचे लिखा सवाल डालें, फिर कहें: रंग बदल दो"],steps_en:["Open gemini.google.com and sign in with the test Gmail","Choose the image section","Paste the sample below, then ask it to change a colour"],
+ prompt:"एक त्योहार का पोस्टर बनाओ: लाल और सुनहरा रंग, दीये, ऊपर बड़े अक्षरों में लिखा हो शुभ दीपावली।"},
+{id:"app_seed_glive",name:"Gemini Live (नया)",by:"Google",date:"2026-12-14",url:"https://gemini.google.com/",vid:"J9ATZajHujo",login:"google",hindi:"yes",
+ what_hi:"फ़ोन पर AI से बोलकर बात करें। यह कैमरा और स्क्रीन भी देख सकता है, और बात ख़त्म होने के बाद भी सौंपा हुआ काम करता रहता है।",what_en:"Talk to AI on your phone. It can see the camera and screen, and keeps working on a task after you stop talking.",
+ use_hi:"सड़क पर या काम करते हुए बिना टाइप किए सवाल पूछना; कैमरे से कोई चीज़ दिखाकर पूछना।",use_en:"Ask without typing while working; show something on camera and ask about it.",
+ price_hi:"मुफ़्त (Android और iPhone)",price_en:"Free (Android and iPhone)",
+ warn_hi:"कैमरे के सामने ID कार्ड या बैंक के काग़ज़ न रखें।",warn_en:"Do not show ID cards or bank papers to the camera.",
+ steps_hi:["फ़ोन में Gemini ऐप खोलें","Live का बटन दबाएँ","हिंदी में बोलकर नीचे लिखा सवाल पूछें"],steps_en:["Open the Gemini app on your phone","Tap Live","Ask the sample question by voice"],
+ prompt:"मुझे आसान हिंदी में बताओ कि बैटरी वाली स्कूटी और पेट्रोल वाली स्कूटी में रोज़ 30 किलोमीटर चलने पर कौन सी सस्ती पड़ेगी।"},
+{id:"app_seed_kimi",name:"Kimi K3.2 Flash",by:"Moonshot AI",date:"2026-12-22",url:"https://www.kimi.com/",vid:"",login:"none",hindi:"",
+ what_hi:"तेज़ चैट AI, जो फ़ोटो और वीडियो भी समझता है और बहुत लंबे काग़ज़ एक साथ पढ़ लेता है।",what_en:"A fast chat AI that reads photos, videos and very long documents.",
+ use_hi:"लंबी PDF का सार निकालना और जल्दी जवाब पाना।",use_en:"Summarising long PDFs and quick answers.",
+ price_hi:"मुफ़्त, सीमा के साथ",price_en:"Free, with limits",
+ warn_hi:"कंपनी चीन की है। इसमें सरकारी, ग्राहक या निजी काग़ज़ न डालें।",warn_en:"The company is Chinese. Do not upload official, customer or private papers.",
+ steps_hi:["kimi.com खोलें (24 दिसंबर तक बिना लॉगिन भी चुना जा सकता था)","मॉडल की सूची में K3.2 Flash चुनें","नीचे लिखा सवाल डालें"],steps_en:["Open kimi.com (as of 24 Dec it could be picked without signing in)","Choose K3.2 Flash in the model list","Paste the sample below"],
+ prompt:"एक छोटी दुकान का रोज़ का हिसाब रखने का सबसे आसान तरीका 5 लाइन में हिंदी में बताओ।"},
+{id:"app_seed_skydive",name:"ChatGPT Skydive",by:"OpenAI",date:"2026-12-14",url:"https://openai.com/index/meet-skydive/",vid:"",login:"other",hindi:"",
+ what_hi:"आप बोलें और ChatGPT आपके कंप्यूटर पर खुद क्लिक और टाइप करके काम करे। Mac और Windows, दोनों की ChatGPT ऐप में है।",what_en:"You speak and ChatGPT clicks and types on your computer. In the ChatGPT app for Mac and Windows.",
+ use_hi:"कंप्यूटर पर बार-बार होने वाले काम। अभी ख़रीदने की ज़रूरत नहीं, पहले वीडियो देखें।",use_en:"Repeated computer work. No need to buy now; watch a video first.",
+ price_hi:"पैसे वाला: Pro ₹10,699 महीना से। Plus (₹1,999) वालों को 2 जनवरी तक हफ़्ते में 1 घंटा",price_en:"Paid: Pro from ₹10,699 a month. Plus (₹1,999) gets 1 hour a week until 2 January",
+ warn_hi:"यह स्क्रीन पर सब कुछ देखता है। बैंक, Firebase या ग्राहकों का डेटा खुला हो तो न चलाएँ।",warn_en:"It sees your whole screen. Do not run it with bank, Firebase or customer data open.",
+ steps_hi:["पहले YouTube पर डेमो देखें","ChatGPT की कंप्यूटर वाली ऐप अपडेट करें","तभी चलाएँ जब आपके पास Plus या Pro हो"],steps_en:["Watch a demo on YouTube first","Update the ChatGPT desktop app","Try it only if you already have Plus or Pro"],
+ prompt:""},
+{id:"app_seed_nbook",name:"Gemini Notebook (पहले NotebookLM)",by:"Google",date:"2026-07-16",url:"https://notebooklm.google.com/",vid:"ayFP1naIH7Q",login:"google",hindi:"yes",
+ what_hi:"अपनी PDF, वेबसाइट या YouTube लिंक डालें और उसी में से सवाल पूछें। यह हिंदी में ऑडियो बातचीत और वीडियो भी बना देता है।",what_en:"Add your PDFs, websites or YouTube links and ask questions from them. It also makes audio and video summaries in Hindi.",
+ use_hi:"लंबे सरकारी आदेश, नियम-पुस्तिका या कंपनी की गाइड समझने के लिए।",use_en:"Understanding long government orders, manuals or company guides.",
+ price_hi:"मुफ़्त: 100 नोटबुक, हर एक में 50 काग़ज़",price_en:"Free: 100 notebooks, 50 sources in each",
+ warn_hi:"आज़माने के लिए सिर्फ़ सार्वजनिक PDF डालें, निजी नहीं।",warn_en:"Test with public PDFs only, not private ones.",
+ steps_hi:["वेबसाइट खोलें और टेस्ट Gmail से लॉगिन करें","नई नोटबुक बनाकर कोई सार्वजनिक PDF या YouTube लिंक डालें","नीचे लिखा सवाल पूछें, फिर Audio Overview बनाएँ"],steps_en:["Open the site and sign in with the test Gmail","Make a notebook and add a public PDF or YouTube link","Ask the sample question, then make an Audio Overview"],
+ prompt:"इसका सार 10 आसान बिंदुओं में हिंदी में दो और बताओ कि मुझे क्या करना है।"}];
+const PV_AST={good:"👍 अच्छी लगी",later:"🕒 बाद में देखूँगा",bad:"👎 काम की नहीं"};
+const pvAName=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9\u0900-\u097F]+/g,'');
+const pvAUrl=u=>{try{const x=new URL(String(u||''));return x.protocol==='https:'?pvCleanUrl(x.toString()):''}catch(e){return ''}};
+const pvVidId=u=>{const s=String(u||''),m=s.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/);return m?m[1]:/^[\w-]{11}$/.test(s)?s:''};
+function pvApps(){const o=pvL('app'),have=new Set(o.map(a=>a.id));return PV_ASEED.filter(a=>!have.has(a.id)).map(a=>({...a,kind:'app',seed:1})).concat(o.filter(a=>!a.hidden))}
+const pvAGet=id=>pvApps().find(a=>a.id===id);
+function pvAPut(id,ch){const a=pvAGet(id);if(!a)return;const n={...a,...ch};delete n.seed;pvSave(n)}
+function pvASt(id,s){const a=pvAGet(id);if(a)pvAPut(id,{st:a.st===s?'':s})}
+function pvADel(id){const a=pvAGet(id);if(!a||!confirm(`"${a.name}" को सूची से हटाएँ?`))return;PV_ASEED.some(x=>x.id===id)?pvAPut(id,{hidden:true}):pvDel(id)}
+function pvAOpen(id){const m=pvSet().testMail;toast(m?'लॉगिन माँगे तो यह Gmail चुनें: '+m:'लॉगिन माँगे तो अलग टेस्ट Gmail चुनें, अपनी असली नहीं');setTimeout(()=>pvAPut(id,{tried:pvT()}),50)}
+function pvACopy(t){navigator.clipboard.writeText(t).then(()=>toast('✔ कॉपी हो गया'),()=>alert('कॉपी नहीं हुआ'))}
+function pvAMail(){const v=($("pv_am").value||'').trim().toLowerCase();if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return alert('ईमेल सही नहीं लग रहा');
+  if(v&&v===String((FB.auth.currentUser||{}).email||'').toLowerCase())return alert('यह Self Wallet वाली Gmail है। नई ऐप आज़माने के लिए एक अलग Gmail रखें, ताकि आपके बिल और काग़ज़ सुरक्षित रहें।');
+  const a=document.activeElement;if(a&&a.blur)a.blur();pvSave({...pvSet(),id:'_settings',kind:'settings',testMail:v});toast(v?'✔ टेस्ट Gmail सेव हुई':'टेस्ट Gmail हटाई')}
+function pvAppsTab(){const m=pvSet().testMail||'';
+  return `<div class="row" style="justify-content:space-between;margin-bottom:8px"><div><h2>🧪 नई ऐप आज़माओ</h2><p class="muted" style="margin:2px 0 0">पहले वीडियो में चलती हुई देखिए, पसंद आए तो खुद चलाइए।</p></div><div class="nlang" style="margin:0">${[['hi','हिंदी'],['en','English'],['both','दोनों']].map(([k,l])=>`<button class="nchip" aria-pressed="${PV.nlang===k}" onclick="pvNSetLang('${k}')">${l}</button>`).join('')}</div></div>
+  <div class="pvkeep pvfl"><input type="search" id="pv_apq" placeholder="ऐप का नाम लिखें… जैसे: Canva, Perplexity" value="${esc(PV.apq||'')}" oninput="PV.apq=this.value;pvLists()" onkeydown="if(event.key==='Enter'){event.preventDefault();pvAFind(1)}"><button class="btn" data-ab onclick="pvAFind(1)">🔎 इस ऐप का कार्ड बनाओ</button><button class="btn g" data-ab onclick="pvAFind(0)">✨ ताज़ा नई ऐप लाओ</button></div>
+  <div id="pv_apm" class="pvmsg" role="status"></div><div id="pv_apc" class="row" style="margin:4px 0 10px"></div><div id="pv_apl" class="apg"></div>
+  <details class="card pvkeep" style="margin-top:12px"${m?'':' open'}><summary><b>टेस्ट Gmail (एक ही लॉगिन)</b>${m?` · ${esc(m)}`:''}</summary><p class="muted">नई ऐप आज़माने के लिए एक अलग Gmail रखें। जहाँ "Continue with Google" का बटन हो, वहाँ यही चुनें। यहाँ सिर्फ़ ईमेल लिखें, <b>पासवर्ड कभी नहीं</b>। ऐप में असली ID, बैंक या ग्राहकों के काग़ज़ न डालें।</p><div class="row"><input type="email" id="pv_am" autocomplete="off" autocapitalize="none" style="flex:1 1 220px;width:auto" placeholder="test.gmail@gmail.com" value="${esc(m)}"><button class="btn" onclick="pvAMail()">Save</button></div></details>`}
+function pvAppList(){const all=pvApps(),q=(PV.apq||'').trim().toLowerCase(),f=PV.apf||'all',n=k=>all.filter(a=>k==='new'?!a.st:a.st===k).length;
+  $("pv_apc").innerHTML=[['all','सब',all.length],['new','नई',n('new')],...Object.entries(PV_AST).map(([k,l])=>[k,l,n(k)])].map(([k,l,c])=>`<button class="nchip" aria-pressed="${f===k}" onclick="PV.apf='${k}';pvAppList()">${l} · ${c}</button>`).join('');
+  $("pv_apm").textContent=PV.apm||'';document.querySelectorAll('[data-ab]').forEach(b=>b.disabled=!!PV.apbusy);
+  const ord={'':0,later:1,good:2,bad:3},rows=all.filter(a=>(f==='all'||(f==='new'?!a.st:a.st===f))&&(!q||[a.name,a.by,a.what_hi,a.what_en,a.use_hi,a.use_en].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.id===PV.apnew?-1:b.id===PV.apnew?1:0)||ord[a.st||'']-ord[b.st||'']||(b.vid?1:0)-(a.vid?1:0)||String(b.date||'').localeCompare(String(a.date||'')));
+  const tx=(a,k)=>{const t=pvNT(a,k);return t.a?esc(t.a)+(t.b?`<span class="nen">${esc(t.b)}</span>`:''):''};
+  $("pv_apl").innerHTML=rows.length?rows.map(a=>{const id=esc(a.id),v=pvVidId(a.vid),u=pvAUrl(a.url),en=PV.nlang==='en',st=(en?a.steps_en:a.steps_hi)||a.steps_hi||a.steps_en||[],op=PV.apo===a.id,w=tx(a,'warn'),us=tx(a,'use'),pr=tx(a,'price');
+    return `<article class="card apc${a.st==='bad'?' off':''}">${v?`<button class="apv" onclick="pvAPlay('${id}')" aria-label="${esc(a.name)} का डेमो चलाएँ"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" onerror="this.remove()"><span>▶ चलती हुई देखो</span></button>`:`<a class="apv" href="${esc(pvAYt(a))}" target="_blank" rel="noopener"><span>▶ YouTube पर डेमो देखो ↗</span></a>`}
+    <div class="aph"><h3>${esc(a.name)}</h3><div class="muted">${esc(a.by||'')}${pvOk(a.date)?' · '+pvFd(a.date):''}${a.tried?' · ✔ '+pvFd(a.tried)+' को चलाई':''}</div></div>
+    <p>${tx(a,'what')}</p>${us?`<p class="pvwhy"><b>आपके काम:</b> ${us}</p>`:''}
+    <div class="app"><b>₹</b> <span>${pr||'दाम पता नहीं'}</span></div>
+    <div class="row" style="gap:6px"><span class="pill">${{google:'Google से लॉगिन',none:'बिना लॉगिन चलती है'}[a.login]||'अलग लॉगिन'}</span>${a.hindi==='yes'?'<span class="pill p-g">हिंदी में चलती है</span>':a.hindi==='no'?'<span class="pill p-w">हिंदी नहीं</span>':'<span class="pill">हिंदी: पक्का नहीं</span>'}</div>
+    ${w?`<p class="fadv">⚠ ${w}</p>`:''}
+    ${op?`<div class="aps">${st.length?`<ol>${st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${a.prompt?`<div class="apq"><span>${esc(a.prompt)}</span><button class="btn g s" onclick="pvACopy(pvAGet('${id}').prompt)">कॉपी</button></div>`:''}${v?`<a class="lnk" href="${esc(pvAYt(a))}" target="_blank" rel="noopener">और डेमो YouTube पर ↗</a>`:''} <button class="btn g s" onclick="pvADel('${id}')">सूची से हटाएँ</button></div>`:''}
+    <div class="row apb"><button class="btn g" onclick="PV.apo=PV.apo==='${id}'?'':'${id}';pvAppList()" aria-expanded="${op}">${op?'▲ बंद करें':'कैसे चलाएँ ▾'}</button>${u?`<a class="btn" style="text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer" onclick="pvAOpen('${id}')">खुद चलाओ ↗</a>`:''}</div>
+    <div class="apr">${Object.entries(PV_AST).map(([k,l])=>`<button aria-pressed="${a.st===k}" onclick="pvASt('${id}','${k}')">${l}</button>`).join('')}</div></article>`}).join(''):`<p class="muted">${q?`"${esc(PV.apq)}" सूची में नहीं है। <b>🔎 इस ऐप का कार्ड बनाओ</b> दबाएँ, ChatGPT वेब से ढूँढेगा।`:'यहाँ अभी कोई ऐप नहीं।'}</p>`}
+const pvAYt=a=>'https://www.youtube.com/results?search_query='+encodeURIComponent(String(a.name||'').replace(/\(.*?\)/g,'').trim()+' '+(a.by||'')+' demo'+(PV.nlang==='en'?'':' Hindi'));
+/* the player sits outside the page body, so a data sync never stops the video */
+function pvAPlay(id){const a=pvAGet(id),v=a&&pvVidId(a.vid);if(!v)return;if(!navigator.onLine)return alert('वीडियो देखने के लिए इंटरनेट चाहिए');
+  let o=$("pv_ap");if(!o){o=document.createElement('div');o.id='pv_ap';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
+  const u=pvAUrl(a.url);o.innerHTML=`<div class="apbox"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(a.name)}</h3><button class="btn g" id="pv_apx" onclick="pvAStop()">✕ बंद करें</button></div><div class="apf"><iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0&playsinline=1" title="${esc(a.name)} demo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="row"><a class="btn g" style="text-decoration:none" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">वीडियो न चले तो YouTube पर खोलें ↗</a>${u?`<a class="btn" style="text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer" onclick="pvAOpen('${esc(a.id)}')">खुद चलाओ ↗</a>`:''}</div></div>`;
+  o.style.display='flex';o.onclick=e=>{if(e.target===o)pvAStop()};$("pv_apx").focus()}
+function pvAStop(){const o=$("pv_ap");if(o){o.innerHTML='';o.style.display='none'}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pvAStop()});
+/* a video id that does not exist returns a tiny 120px picture; a real one is 320px wide */
+const pvVidOk=v=>new Promise(ok=>{const i=new Image(),t=setTimeout(()=>ok(false),8000);i.onload=()=>{clearTimeout(t);ok(i.naturalWidth>120)};i.onerror=()=>{clearTimeout(t);ok(false)};i.src='https://i.ytimg.com/vi/'+v+'/mqdefault.jpg'});
+async function pvAFind(one){const q=(($("pv_apq")||{}).value||'').trim();if(PV.apbusy)return;
+  const say=(m,b)=>{PV.apm=m;PV.apbusy=!!b;if($("pv_apl"))pvAppList()};
+  if(one&&!q)return say('पहले ऐप का नाम लिखें।');if(!navigator.onLine)return say('इसके लिए इंटरनेट चाहिए।');
+  say(one?`⏳ ChatGPT "${q}" के बारे में वेब पर ढूँढ रहा है… (30-90 सेकंड)`:'⏳ ChatGPT पिछले 30 दिन की नई ऐप ढूँढ रहा है… (1-2 मिनट)',1);
+  try{const known=pvApps().concat(pvL('app').filter(a=>a.hidden)),r=await pvWeb(`Today is ${pvT()}. Search the web ${one?`for the app or AI tool called ${JSON.stringify(q)}. Return exactly 1 app: the real product with that name.`:`for 5-6 new AI apps or tools launched in the last 30 days that an ordinary person in India can try now, free ones first. Skip these: ${known.map(a=>a.name).join(', ')}.`}
+The reader lives in India, is not very technical, and runs a two-wheeler dealership and a small business. Also search YouTube for a real demo video of each app, Hindi if possible.
+Use only facts you found. Never invent a link; leave a field "" if you did not find it. Fields ending _hi are in simple Hindi (Devanagari, product names in English), _en in simple English. Money in Indian rupees (₹, approx).
+Return ONLY JSON: {"apps":[{"name":"","by":"company","date":"launch date YYYY-MM-DD or empty","url":"official https link to use the app","videos":["up to 3 full YouTube watch links that you actually found"],"login":"google if it has Continue with Google, none if it works without login, else other","hindi":"yes, no, or empty if not sure","what_hi":"1-2 short sentences: what it does","what_en":"","use_hi":"1 sentence: how it helps him","use_en":"","price_hi":"free or price in ₹","price_en":"","warn_hi":"1 sentence privacy or payment caution, or empty","warn_en":"","steps_hi":["3 short steps to try it"],"steps_en":["same"],"prompt":"one sample thing in Hindi to type in it, or empty"}]}
+If ${one?'you cannot find such an app':'nothing is found'}, return {"apps":[]}.`);
+    let o;try{o=pvJSON(r.text)}catch(e){throw new Error('ChatGPT का जवाब समझ नहीं आया, दोबारा कोशिश करें')}
+    const S=(x,n)=>typeof x==='string'||typeof x==='number'?String(x).trim().slice(0,n||400):'',A=x=>(Array.isArray(x)?x:[]).map(s=>S(s,200)).filter(Boolean).slice(0,5);
+    const list=(Array.isArray(o)?o:(o&&o.apps)||[]).filter(x=>x&&S(x.name)).slice(0,one?1:6);let added=0;PV.apnew='';
+    for(const x of list){const old=known.find(a=>pvAName(a.name)&&pvAName(a.name)===pvAName(x.name));if(old&&!one)continue;
+      const cand=[...new Set((Array.isArray(x.videos)?x.videos:[x.videos]).map(pvVidId).filter(Boolean))].slice(0,3);let vid='';for(const c of cand)if(await pvVidOk(c)){vid=c;break}
+      const n={id:old?old.id:'app_'+pvId(),kind:'app',name:S(x.name,80),by:S(x.by,60),date:pvOk(x.date)?x.date:'',url:pvAUrl(x.url),vid:vid||(old&&old.vid)||'',login:['google','none'].includes(x.login)?x.login:'other',hindi:['yes','no'].includes(x.hindi)?x.hindi:'',steps_hi:A(x.steps_hi),steps_en:A(x.steps_en),prompt:S(x.prompt),st:(old&&old.st)||'',tried:(old&&old.tried)||''};
+      ['what','use','price','warn'].forEach(k=>{n[k+'_hi']=S(x[k+'_hi']);n[k+'_en']=S(x[k+'_en'])});pvSave(n);added++;if(one)PV.apnew=n.id}
+    if(one&&added){PV.apq='';PV.apf='all';if($("pv_apq"))$("pv_apq").value=''}
+    say(added?(one?'✔ कार्ड तैयार है।':`✔ ${added} नई ऐप जुड़ीं।`)+' जानकारी ChatGPT ने वेब से ली है; पैसे देने से पहले दाम ऐप की वेबसाइट पर देख लें।':one?`"${q}" नाम की ऐप नहीं मिली। पूरा नाम लिखकर देखें।`:'अभी कोई और नई ऐप नहीं मिली।')}
+  catch(e){say('⚠ '+(e.message||e)+(/tool|web_search/i.test(String(e.message))?' — ⚙ Settings में दूसरा मॉडल चुनकर देखें':''))}}
+
 /* ---------- forms (one sheet) ---------- */
 function pvSheet(html){let o=$("pv_o");if(!o){o=document.createElement('div');o.id='pv_o';o.onclick=e=>{if(e.target===o)pvClose()};document.body.appendChild(o)}o.innerHTML=`<form class="pvsheet" id="pv_f" onsubmit="event.preventDefault();pvSubmit()">${html}<div class="pvmsg" id="pv_fm"></div><div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn g" id="pv_del" style="display:none" onclick="pvDelArm()">Delete</button><span style="flex:1"></span><button type="button" class="btn g" onclick="pvClose()">Cancel</button><button class="btn" id="pv_sv">Save</button></div></form>`;o.style.display='flex';setTimeout(()=>{const f=o.querySelector('input:not([type=hidden]):not([type=file])');if(f)f.focus()},40)}
 function pvClose(){const o=$("pv_o");if(o)o.style.display='none';PV.f=null}
@@ -542,7 +671,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 13 · 21 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 14 · 24 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
