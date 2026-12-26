@@ -303,26 +303,37 @@ async function pvOpenFile(id){const it=PV.items.get(id);try{toast("⏳ Opening�
 /* Safari drops a request that stays silent for 60 seconds. So the job is started in the background and we ask every few seconds if it is ready.
    OpenAI removes a background answer after about 10 minutes (store is not set). */
 const aiWait=ms=>new Promise(r=>setTimeout(r,ms));
-const aiNet=()=>new Error(navigator.onLine?"Could not connect to ChatGPT, though the internet is on. Try again. If it repeats, turn off VPN or content blocker for this page":"No internet");
-async function aiKeyOk(){if(!oaKey())await aiCloudLoad();const k=oaKey();if(!k)throw new Error("ChatGPT key not added — add it once in ⚙ Settings");if(!/^[\x21-\x7e]+$/.test(k))throw new Error("The ChatGPT key has a wrong character in it. Paste it again in ⚙ Settings")}
-function aiFail(st,j){const m=String((j&&j.error&&j.error.message)||st);return new Error(st===401?"ChatGPT key is wrong":st===429?"OpenAI balance/limit used up":/model/i.test(m)&&/not (exist|found)|access/i.test(m)?"Wrong model name: "+oaModel():"ChatGPT: "+m.slice(0,200))}
+/* When OpenAI refuses a key or a request, the browser is not allowed to read that answer and it looks like "no connection".
+   The model list can be read, so it is used to find the real reason. */
+const AI_KEYS='platform.openai.com → API keys',AI_BILL='platform.openai.com → Billing';
+async function aiWhy(){if(!navigator.onLine)return {c:'off',m:'No internet'};let q;
+  try{q=await fetch("https://api.openai.com/v1/models",{headers:{Authorization:"Bearer "+oaKey()}})}catch(e){return {c:'net',m:'Could not reach ChatGPT. Turn off VPN or content blocker for this page and try again'}}
+  const j=await q.json().catch(()=>({})),m=String((j.error&&j.error.message)||'');
+  if(q.status===401)return {c:'key',m:'ChatGPT key is wrong, expired or removed. Make a new key at '+AI_KEYS+' and paste it in ⚙ Settings'};
+  if(q.status===429)return {c:'bill',m:'OpenAI balance or limit is used up. Check '+AI_BILL};
+  if(q.ok&&Array.isArray(j.data)&&j.data.length&&!j.data.some(x=>x&&x.id===oaModel()))return {c:'model',m:'The model "'+oaModel()+'" is not available for this key. Choose another in ⚙ Settings'};
+  if(q.status===403&&/country|region|territory/i.test(m))return {c:'key',m:'ChatGPT: '+m.slice(0,160)};
+  return {c:'ok',m:'ChatGPT refused the request'+(q.ok?', but the key is right':'')+'. Most likely the OpenAI balance is used up. Check '+AI_BILL+'. A key with limited permissions also does this'}}
+const aiNet=async()=>new Error((await aiWhy()).m);
+async function aiKeyOk(){if(!oaKey()||PV.aiSync!==PV.uid){await Promise.race([aiCloudLoad(),aiWait(4000)]);PV.aiSync=PV.uid}/* a key changed on another device is picked up */const k=oaKey();if(!k)throw new Error("ChatGPT key not added — add it once in ⚙ Settings");if(!/^[\x21-\x7e]+$/.test(k))throw new Error("The ChatGPT key has a wrong character in it. Paste it again in ⚙ Settings")}
+function aiFail(st,j){const m=String((j&&j.error&&j.error.message)||st);return new Error(st===401?"ChatGPT key is wrong, expired or removed. Make a new key at "+AI_KEYS+" and paste it in ⚙ Settings":st===429?"OpenAI balance or limit is used up. Check "+AI_BILL:/model/i.test(m)&&/not (exist|found)|access/i.test(m)?"Wrong model name: "+oaModel():"ChatGPT: "+m.slice(0,200))}
 /* returns the finished response, or null when this account or model does not accept background jobs */
 async function aiJob(body){const U="https://api.openai.com/v1/responses",H={"Content-Type":"application/json",Authorization:"Bearer "+oaKey()};let r;
-  try{r=await fetch(U,{method:"POST",headers:H,body:JSON.stringify({model:oaModel(),background:true,...body})})}catch(e){throw aiNet()}
+  try{r=await fetch(U,{method:"POST",headers:H,body:JSON.stringify({model:oaModel(),background:true,...body})})}catch(e){const w=await aiWhy();if(w.c==="ok")return null;throw new Error(w.m)}
   let j=await r.json().catch(()=>({}));if(!r.ok){if((r.status===400||r.status===404)&&/background|unsupported|not supported/i.test(String(j.error&&j.error.message)))return null;throw aiFail(r.status,j)}
   const id=j.id,end=Date.now()+6*60000;let miss=0;
   while(j.status==="queued"||j.status==="in_progress"){if(Date.now()>end){fetch(U+"/"+id+"/cancel",{method:"POST",headers:H}).catch(()=>{});throw new Error("ChatGPT took too long. Please try again")}
-    await aiWait(PV.aiGap||2500);let q;try{q=await fetch(U+"/"+encodeURIComponent(id),{headers:H})}catch(e){if(++miss>12)throw aiNet();continue}
+    await aiWait(PV.aiGap||2500);let q;try{q=await fetch(U+"/"+encodeURIComponent(id),{headers:H})}catch(e){if(++miss>12)throw await aiNet();continue}
     if(q.status>=500||q.status===429){if(++miss>12)throw aiFail(q.status,await q.json().catch(()=>({})));continue}
     const n=await q.json().catch(()=>null);if(!q.ok)throw aiFail(q.status,n);if(n){j=n;miss=0}}
   if(j.status==="failed"||j.status==="cancelled")throw aiFail(j.status,j);if(j.status==="incomplete")throw new Error("The answer was cut short. Please try again");return j}
 function aiOut(j){let text='';const src=[];(j.output||[]).forEach(o=>{if(o.type==="message")(o.content||[]).forEach(c=>{if(c.text)text+=c.text;(c.annotations||[]).forEach(a=>{if(a.url&&!src.some(s=>s.url===a.url))src.push({url:a.url,title:a.title||a.url})})})});return {text:text||j.output_text||'',src}}
 async function pvChat(prompt){await aiKeyOk();const b=await aiJob({input:prompt});if(b)return aiOut(b).text;
-  const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+oaKey()},body:JSON.stringify({model:oaModel(),messages:[{role:"user",content:prompt}]})}).catch(()=>{throw aiNet()});
+  const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+oaKey()},body:JSON.stringify({model:oaModel(),messages:[{role:"user",content:prompt}]})}).catch(async()=>{throw await aiNet()});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("ChatGPT: "+String((j.error&&j.error.message)||r.status).slice(0,160));
   return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}
 async function pvWeb(prompt){await aiKeyOk();const b=await aiJob({tools:[{type:"web_search"}],input:prompt});if(b)return aiOut(b);
-  const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+oaKey()},body:JSON.stringify({model:oaModel(),tools:[{type:"web_search"}],input:prompt})}).catch(()=>{throw aiNet()});
+  const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+oaKey()},body:JSON.stringify({model:oaModel(),tools:[{type:"web_search"}],input:prompt})}).catch(async()=>{throw await aiNet()});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("ChatGPT: "+String((j.error&&j.error.message)||r.status).slice(0,200));
   return aiOut(j)}
 const pvJSON=t=>{t=String(t||'');const a=Math.min(...['[','{'].map(c=>{const i=t.indexOf(c);return i<0?1e9:i})),b=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));return JSON.parse(a<1e9&&b>a?t.slice(a,b+1):t)};
@@ -986,7 +997,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 18 · 26 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 19 · 26 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const p=$("ui_toast");if(p)p.remove();const d=document.createElement("div");d.id="ui_toast";d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
@@ -1012,7 +1023,7 @@ async function aiCloudLoad(){if(!PV.uid)return;try{const d=await FB.F.getDoc(FB.
 async function aiRead(prompt,b64){await aiKeyOk();const parse=t=>{try{return JSON.parse(String(t).replace(/^```(json)?|```$/g,"").trim())}catch(e){throw new Error("Could not understand ChatGPT's reply")}};
   const b=await aiJob({text:{format:{type:"json_object"}},input:[{role:"user",content:[{type:"input_text",text:prompt+"\nReply in JSON."},{type:"input_image",image_url:"data:image/jpeg;base64,"+b64,detail:"high"}]}]});if(b)return parse(aiOut(b).text);
   let r;try{r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+oaKey()},
-    body:JSON.stringify({model:oaModel(),response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+b64,detail:"high"}}]}]})})}catch(e){throw aiNet()}
+    body:JSON.stringify({model:oaModel(),response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+b64,detail:"high"}}]}]})})}catch(e){throw await aiNet()}
   const j=await r.json().catch(()=>({}));
   if(!r.ok){const m=String((j.error&&j.error.message)||r.status);throw new Error(r.status===401?"ChatGPT key is wrong":r.status===429?"OpenAI balance/limit used up":/model/i.test(m)?"Wrong model name: "+oaModel():"ChatGPT: "+m.slice(0,150))}
   const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
@@ -1025,12 +1036,13 @@ function setOpen(){PV.f={kind:'set'};const k=oaKey();
   <label class="w">Model<input id="st_m" list="st_ml" value="${esc(oaModel())}"><datalist id="st_ml"><option>gpt-6-luna</option><option>gpt-6-sol</option><option>gpt-6-astra</option></datalist></label>
   <p class="w muted" style="margin:0">The key is saved in your own Firebase — only your login can read it, it never goes to GitHub. Bill reading, photo recognition, tips and AI news use it (small OpenAI cost).</p>
   <div class="w muted">Login: <b>${esc((FB.auth.currentUser||{}).email||'')}</b> · Firebase: ${esc((fbCfg()||{}).projectId||'')} · ${APP_VER}</div>
-  <div class="w row"><button type="button" class="btn s" onclick="pvInfo('check')">🔍 Check my entries</button><button type="button" class="btn g s" onclick="pvInfo('trash')">🗑 Deleted items (${[...PV.items.values()].filter(x=>x.kind==='trash'||(x.kind==='app'&&x.hidden)).length})</button></div><div class="w row"><button type="button" class="btn g s" onclick="logout()">Log out</button><button type="button" class="btn g s" onclick="navigator.clipboard.writeText(RULES).then(()=>toast('✔ Firestore rules copied'))">Copy Firestore rules</button>${k?'<button type="button" class="btn g s" onclick="keyDel()">Remove key</button>':''}</div></div>`)}
+  <div class="w row">${k?'<button type="button" class="btn s" id="st_t" onclick="aiTest(this)">Test ChatGPT</button>':''}<a class="lnk" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Make a key ↗</a> <a class="lnk" href="https://platform.openai.com/settings/organization/billing" target="_blank" rel="noopener">OpenAI balance ↗</a></div><div class="w row"><button type="button" class="btn s" onclick="pvInfo('check')">🔍 Check my entries</button><button type="button" class="btn g s" onclick="pvInfo('trash')">🗑 Deleted items (${[...PV.items.values()].filter(x=>x.kind==='trash'||(x.kind==='app'&&x.hidden)).length})</button></div><div class="w row"><button type="button" class="btn g s" onclick="logout()">Log out</button><button type="button" class="btn g s" onclick="navigator.clipboard.writeText(RULES).then(()=>toast('✔ Firestore rules copied'))">Copy Firestore rules</button>${k?'<button type="button" class="btn g s" onclick="keyDel()">Remove key</button>':''}</div></div>`)}
+async function aiTest(b){if($("st_k").value.trim())return pvMsg('Press Save first, then test',1);b.disabled=true;pvMsg('⏳ Testing ChatGPT…');try{await pvChat('Reply with only: OK');pvMsg('✔ ChatGPT is working ('+oaModel()+')')}catch(e){pvMsg('⚠ '+(e.message||e),1)}finally{b.disabled=false}}
 async function setSave(){const k=$("st_k").value.trim(),m=$("st_m").value.trim()||"gpt-6-luna";
   if(k&&!/^sk-[\w-]{20,}$/.test(k))return pvMsg("This doesn't look like a ChatGPT key (it starts with sk-)",1);
   if(k)lss(OAK,k);lss(OAM,m);
   FB.F.setDoc(FB.F.doc(FB.db,"users",PV.uid,"private","ai"),{oak:oaKey(),oam:m,at:Date.now()}).catch(e=>toast("⚠ Not saved to cloud: "+(e.code||e.message)));
-  toast("✔ Saved — applies automatically on every device you log in");pvClose()}
+  toast("✔ Saved — applies automatically on every device you log in");pvClose();if(k){PV.aiSync=PV.uid;pvChat("Reply with only: OK").then(()=>toast("✔ ChatGPT is working"),e=>uiSay("⚠ The key was saved, but ChatGPT did not work: "+(e.message||e)))}}
 async function keyDel(){if(!await uiAsk("Remove the ChatGPT key?",[],[["ok","Remove",""],UI_NO],"AI features stop on every device until you add a key again."))return;lss(OAK,"");FB.F.setDoc(FB.F.doc(FB.db,"users",PV.uid,"private","ai"),{oak:"",oam:oaModel(),at:Date.now()}).catch(()=>{});toast("Key removed");pvClose()}
 
 /* ---------- Firebase connect + login ---------- */
