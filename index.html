@@ -222,6 +222,8 @@ header small:not(.ver){display:none}.ver{display:inline-block;margin:0;white-spa
 /* Update 16: cash */
 .pvcashb{display:flex;width:100%;align-items:center;gap:10px;margin:0 0 12px;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-height:52px;padding:10px 16px}.pvcashb span{flex:1;font-weight:700}.pvcashb b{font-size:20px;color:#ffd166}.pvcashb i{font-style:normal;color:var(--mute);font-size:22px}
 .pvcs b{font-size:clamp(19px,3.2vw,32px);overflow-wrap:anywhere}
+/* Update 20 */
+.pvpap{margin-bottom:12px}.pvpap a.btn{text-decoration:none}
 /* Update 17 */
 .pvrow>div:first-child{min-width:0;overflow-wrap:anywhere}.pvrow>div:last-child:not(:first-child){flex-shrink:0}.pvrow>div:last-child.row{flex-shrink:1}
 </style>
@@ -354,7 +356,7 @@ let uiErrAt=0;function uiErr(e){const m=String((e&&(e.message||e.code))||e||'');
 addEventListener('error',e=>{if(e.message)uiErr(e.error||e.message)});addEventListener('unhandledrejection',e=>uiErr(e.reason));
 
 /* one badly filled record must not stop a page: clean it in memory only, the stored record is not changed */
-function pvNorm(o){const S=['title','shop','note','cat','place','group','dcat','btype','pay','by','name','date','due','remind','lastPaid','file','fname','ftype','thumb','topics','testMail','st','vid','url','dir','reason','start','bank','last4','month','itype','paidOn'];
+function pvNorm(o){const S=['title','shop','note','cat','place','group','dcat','btype','pay','by','name','date','due','remind','lastPaid','file','fname','ftype','thumb','topics','testMail','st','vid','url','dir','reason','start','bank','last4','month','itype','paidOn','url2','until'];
   S.forEach(k=>{const v=o[k];if(v===undefined||typeof v==='string')return;if(v&&typeof v.seconds==='number')o[k]=pvYmd(new Date(v.seconds*1000));else o[k]=v===null||typeof v==='object'?'':String(v)});
   ['amount','freq','months','again','fn','open','app','diff','min','paid','gross','ded'].forEach(k=>{const v=o[k];if(v===undefined||typeof v==='number'&&isFinite(v))return;const n=parseFloat(String(v??'').replace(/[₹,\s]/g,''));o[k]=isFinite(n)?n:0});
   if(o.tags!==undefined)o.tags=Array.isArray(o.tags)?o.tags.map(x=>String(x??'')):typeof o.tags==='string'?pvTags(o.tags):[];
@@ -375,7 +377,7 @@ const pvBadSave=e=>{toast("⚠ Not saved to wallet: "+(e.code||e.message||e));if
 function pvPatch(id,kind,f,ch){if(!PV.uid)return uiSay('Wallet not loaded yet');const it=PV.items.get(id)||{id,kind},m={...(it[f]||{})},w={};Object.entries(ch).forEach(([k,v])=>{if(v===null){delete m[k];w[k]=FB.F.deleteField()}else{m[k]=v;w[k]=v}});
   const ts=Date.now();PV.items.set(id,{...it,[f]:m,ts});try{if(Object.keys(w).length)FB.F.setDoc(FB.F.doc(FB.db,"users",PV.uid,"items",id),{kind,ts,[f]:w},{merge:true}).catch(pvBadSave)}catch(e){pvBadSave(e)}pvRefresh()}
 /* the form was open while another device changed the same entry: keep both changes, ask only if the same field differs */
-const PV_FN={title:'Name',amount:'Amount',date:'Date',due:'Due date',cat:'Category',shop:'Shop',pay:'Paid by',note:'Note',months:'Warranty months',freq:'Repeats',again:'Buy again days',btype:'Type',group:'Type',dcat:'Category',remind:'Remind on',place:'Place',tags:'Tags',file:'File',done:'Finished',reason:'Reason',min:'Minimum due',paid:'Paid',bank:'Bank',last4:'Card digits',month:'Month',gross:'Before cuts',ded:'Cuts',itype:'Type'};
+const PV_FN={title:'Name',amount:'Amount',date:'Date',due:'Due date',cat:'Category',shop:'Shop',pay:'Paid by',note:'Note',months:'Warranty months',freq:'Repeats',again:'Buy again days',btype:'Type',group:'Type',dcat:'Category',remind:'Remind on',place:'Place',tags:'Tags',file:'File',done:'Finished',reason:'Reason',min:'Minimum due',paid:'Paid',bank:'Bank',last4:'Card digits',month:'Month',gross:'Before cuts',ded:'Cuts',itype:'Type',url:'Link',url2:'Website',until:'Subscription till'};
 async function pvFinal(f,o){if(!f.id||!f.base)return o;const cur=PV.items.get(f.id),b=f.base;
   if(!cur||cur.kind!==b.kind){const a=await uiAsk('This entry was deleted on another device',[['Name',o.title||'']],[['new','Save it as a new entry',''],UI_NO]);return a?{...o,id:pvId()}:null}
   const out={...cur,...o},cf=[];Object.keys(o).forEach(k=>{if(k==='ts'||k==='id'||pvSame(cur[k],b[k]))return;if(pvSame(o[k],b[k]))out[k]=cur[k];else if(!pvSame(o[k],cur[k])&&PV_FN[k])cf.push(k)});
@@ -384,8 +386,8 @@ async function pvFinal(f,o){if(!f.id||!f.base)return o;const cur=PV.items.get(f.
   if(!a)return null;if(a==='them')cf.forEach(k=>{(k==='file'?['file','fn','ftype','fname','thumb']:[k]).forEach(x=>{if(cur[x]===undefined)delete out[x];else out[x]=cur[x]})});return out}
 
 /* delete = move to "Deleted items"; the file stays until "Delete forever" */
-const PV_KN={expense:'Expense',bill:'Bill',warranty:'Warranty',photo:'Photo',doc:'Document',app:'App card',cash:'Cash entry',ccbill:'Card bill',income:'Pay / pension'};
-const pvRows=i=>[['Type',PV_KN[i.kind]||i.kind||''],['Name',i.title||i.name||'(no name)'],...(['expense','bill','warranty','cash','ccbill','income'].includes(i.kind)?[['Amount',pvRs(i.amount)]]:[]),...(['bill','ccbill'].includes(i.kind)?[['Due date',pvFd(i.due)||'Date missing']]:i.kind==='doc'?(pvOk(i.remind)?[['Remind on',pvFd(i.remind)]]:[]):[['Date',pvFd(i.date)||'Date missing']])];
+const PV_KN={expense:'Expense',bill:'Bill',warranty:'Warranty',photo:'Photo',doc:'Document',app:'App card',cash:'Cash entry',ccbill:'Card bill',income:'Pay / pension',paper:'Newspaper'};
+const pvRows=i=>[['Type',PV_KN[i.kind]||i.kind||''],['Name',i.title||i.name||'(no name)'],...(['expense','bill','warranty','cash','ccbill','income'].includes(i.kind)?[['Amount',pvRs(i.amount)]]:[]),...(['bill','ccbill'].includes(i.kind)?[['Due date',pvFd(i.due)||'Date missing']]:i.kind==='doc'?(pvOk(i.remind)?[['Remind on',pvFd(i.remind)]]:[]):i.kind==='paper'?[]:[['Date',pvFd(i.date)||'Date missing']])];
 async function pvAskDel(id){const it=PV.items.get(id);if(!it||it.kind==='trash')return toast('This entry is already gone'),false;
   if(!await uiAsk('Delete this?',pvRows(it),[['ok','Delete',''],UI_NO],'It moves to ⚙ Settings → Deleted items, and you can bring it back.'))return false;pvDel(id);return true}
 function pvDel(id){const it=PV.items.get(id);if(!it||it.kind==='trash')return;const was={...it};delete was.id;pvSave({id,kind:'trash',was,delAt:Date.now()});uiUndo(`Deleted: ${it.title||it.name||'entry'}`,()=>pvRestore(id))}
@@ -471,7 +473,7 @@ function pvHome(){
   const row=(a,b,c)=>`<div class="pvrow"><div><b>${a}</b><div class="muted">${b}</div></div><div style="text-align:right">${c}</div></div>`;
   const wn=ws.length,dn=ds.length,bn=soon.length,od=bills.filter(x=>pvDiff(x.due,t)<0).length;
   return `<div class="pvstats"><div class="pvstat"><b style="color:#ffd166">${pvRs(cur)}</b><span>Spent this month</span></div><div class="pvstat${od?' hot':''}"><b style="color:#7fb0ff">${bn}</b><span>${od?od+' late · ':''}Bills due (10 days)</span></div><div class="pvstat"><b style="color:#5ee69a">${wn}</b><span>Warranties ending soon</span></div><div class="pvstat${dn?' hot':''}"><b style="color:#ffb35c">${dn}</b><span>Document reminders</span></div></div>
-  <button class="btn pvbigbtn" onclick="pvForm('expense')">＋ Add expense</button>
+  <button class="btn pvbigbtn" onclick="pvForm('expense')">＋ Add expense</button>${paperBox()}
   ${pvCashHome()}${pvIncHome()}
   <div class="pvg2"><div class="card"><div class="muted">Spent this month (${PV_MN[+cm.slice(5)-1]} ${cm.slice(0,4)})</div><div class="pvbig">${pvRs(cur)}</div>
    <div class="muted">${prev?`Whole last month: ${pvRs(prev)} — so far <b class="${cur>prev?'neg':''}">${Math.round(cur/prev*100)}%</b>`:'No record for last month'}</div>
@@ -572,7 +574,7 @@ function pvNData(){const st=PV.items.get('_ainews'),n=st&&(st.ts||0)>PV_NSEED.ts
 function pvAI(){const n=pvNData(),st=pvSet(),u=(x)=>/^https:\/\//.test(x||'');
   const when=n&&n.seed?(n.seedLabel||'ख़बरें')+' — ताज़ा के लिए नीचे बटन दबाएँ':n?`आख़िरी बार ${new Date(n.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}${Date.now()-n.ts>864e5?' — पुरानी हो गईं, दोबारा लाएँ':''}`:'बटन दबाएँ: ChatGPT पिछले 7 दिन की AI ख़बरें वेब से लाएगा।';
   const launches=n&&n.launches.length?`<aside class="nlaunch" style="margin:14px 0"><h3>इस हफ़्ते लॉन्च हुए मॉडल</h3>${n.launches.map(l=>`<div class="nrow"><span class="nd">${esc(l.date||'')}</span><span><b>${esc(l.name||'')}</b>${(()=>{const t=pvNT(l,'note');return t.a?`<span class="nx">${esc(t.a)}</span>${t.b?`<span class="nx nen">${esc(t.b)}</span>`:''}`:''})()}</span></div>`).join('')}</aside>`:'';
-  return `<div class="nmast"><div class="ntop"><span>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><span id="pv_ni">${esc(when)}</span></div><h1>AI <b>ख़बर</b></h1><p>AI की दुनिया में क्या नया है — रोज़ का सार, आसान हिंदी में</p>
+  return paperBox()+`<div class="nmast"><div class="ntop"><span>${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><span id="pv_ni">${esc(when)}</span></div><h1>AI <b>ख़बर</b></h1><p>AI की दुनिया में क्या नया है — रोज़ का सार, आसान हिंदी में</p>
    <div class="nlang">${[['hi','हिंदी'],['en','English'],['both','दोनों']].map(([k,l])=>`<button class="nchip" aria-pressed="${PV.nlang===k}" onclick="pvNSetLang('${k}')">${l}</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="pv_nb" onclick="pvNews()">${n?'ताज़ा ख़बरें लाओ':'ख़बरें लाओ'}</button></div></div>
   ${n?`<div class="nbar pvkeep"><span id="pv_nchips" style="display:contents"></span><input type="search" id="pv_nq" placeholder="कुछ भी खोजें… जैसे: best AI tool for apps" value="${esc(PV.nq||'')}" oninput="PV.nq=this.value;pvNList()" onkeydown="if(event.key==='Enter'){event.preventDefault();pvNSearch()}"><button class="btn" id="pv_nsb" onclick="pvNSearch()">🔎 खोजें</button><span class="muted" id="pv_ncnt"></span></div><div id="pv_nsr" class="nsr"></div><div id="pv_nlist"></div>${launches}`:''}
   <section class="nvid"><h2>वीडियो — ताज़ा AI अपडेट देखें</h2><p class="muted">पहले दो बटन YouTube पर हमेशा सबसे नए वीडियो दिखाते हैं; बाक़ी भरोसेमंद AI चैनल हैं।</p><div class="nvg">${PV_VIDS.map(v=>`<a class="nvc" href="${esc(v[2])}" target="_blank" rel="noopener"><svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="7" fill="#e0313f"/><path d="M16 8l10 6-10 6z" fill="#fff"/></svg><div><b>${esc(v[0])}</b><span>${esc(v[1])}</span></div></a>`).join('')}</div></section>
@@ -916,11 +918,25 @@ async function incSubmit(f){const bad=(id,m)=>{pvMsg('⚠ '+m,1);const e=$(id);i
   if(f.blob){pvMsg('⏳ Saving file…');const x=await pvPutFile(f.blob);Object.assign(o,{file:x.file,fn:x.fn,ftype:x.ftype,fname:x.fname})}
   o=await pvFinal(f,o);if(!o)return pvMsg('Not saved');pvSave(o);pvClose();toast('✔ Saved')}
 
+/* ---------- My newspapers (Update 20): opens the paper in the browser, where its own subscription login stays ---------- */
+const PV_PSEED=[{id:'paper_bhaskar',kind:'paper',title:'दैनिक भास्कर',url:'https://epaper.bhaskar.com/',url2:'https://www.bhaskar.com/',until:'',note:''}];
+const paperAll=()=>PV_PSEED.filter(p=>!PV.items.has(p.id)).concat(pvL('paper')).sort((a,b)=>(+a.ts0||0)-(+b.ts0||0));
+const paperUrl=v=>{v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;v=v.replace(/^http:/i,'https:');const u=pvAUrl(v);try{return u&&/\.[a-z]{2,}$/i.test(new URL(u).hostname)?u:''}catch(e){return ''}};
+function paperBox(){const t=pvT();return `<div class="card pvpap"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🗞 My newspapers</h3><button class="btn g s" onclick="paperForm()">+ Add</button></div>${paperAll().map(p=>{const u=paperUrl(p.url),w=paperUrl(p.url2),n=pvOk(p.until)?pvDiff(p.until,t):null;return `<div class="pvrow" style="flex-wrap:wrap"><div style="flex:1 1 150px"><b>${esc(p.title||'(no name)')}</b>${n!==null?`<div class="${n<=15?'pvdupn':'muted'}">${n<0?'Subscription ended '+pvFd(p.until):n<=15?`⚠ Subscription ends in ${n} day${n===1?'':'s'}`:'Subscription till '+pvFd(p.until)}</div>`:''}</div><div class="row" style="gap:6px">${u?`<a class="btn s" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Read paper ↗</a>`:''}${w?`<a class="btn g s" href="${esc(w)}" target="_blank" rel="noopener noreferrer">Website ↗</a>`:''}<button class="btn g s" aria-label="Edit ${esc(p.title)}" onclick="paperForm('${esc(p.id)}')">✎</button></div></div>`}).join('')}</div>`}
+function paperForm(id){const p=id?paperAll().find(x=>x.id===id):null,saved=!!(id&&PV.items.has(id));PV.f={kind:'paper',base:saved?{...p}:null,seed:p&&!saved?p:null,id:saved?id:''};const v=p||{};
+  pvSheet(`<h3>${p?'Edit':'Add'} newspaper</h3><p class="muted">Log in once on the paper's own page; the browser remembers it. Never write the password here.</p><div class="pvfg"><label class="w">Name<input id="np_t" list="np_l" required value="${esc(v.title||'')}" placeholder="e.g. Dainik Jagran, The Tribune"><datalist id="np_l"><option>Dainik Jagran</option><option>Amar Ujala</option><option>Punjab Kesari</option><option>Dainik Tribune</option><option>The Tribune</option><option>The Times of India</option></datalist></label><label class="w">Paper link<input id="np_u" inputmode="url" autocapitalize="none" required value="${esc(v.url||'')}" placeholder="Open your paper, copy its address, paste here"></label><label class="w">Website link (if you want)<input id="np_w" inputmode="url" autocapitalize="none" value="${esc(v.url2||'')}"></label>${pvIn('np_d','Subscription till (if you want)',v.until||'','date')}<label class="w">Note<input id="np_n" value="${esc(v.note||'')}" placeholder="e.g. which phone number the login uses"></label></div>`);if(p)$("pv_del").style.display=''}
+async function paperSubmit(f){const bad=(id,m)=>{pvMsg('⚠ '+m,1);const e=$(id);if(e)e.focus()},g=i=>$(i).value.trim(),u=paperUrl(g('np_u')),w=paperUrl(g('np_w'));
+  if(!g('np_t'))return bad('np_t','Write the name of the newspaper');if(!u)return bad('np_u','This link is not correct');if(g('np_w')&&!w)return bad('np_w','The website link is not correct');if(g('np_d')&&!pvDay(g('np_d')))return bad('np_d','The date is not correct');
+  let o={...(f.base||f.seed||{}),id:f.id||(f.seed&&f.seed.id)||pvId(),kind:'paper',title:g('np_t'),url:u,url2:w,until:g('np_d'),note:g('np_n')};if(!f.id&&!f.seed)o.ts0=Date.now();
+  const d=paperAll().find(p=>p.id!==o.id&&paperUrl(p.url)===u);if(d&&!await uiAsk('This link is already added',[['Name',d.title]],[['ok','Save again',''],UI_NO]))return;
+  o=await pvFinal(f,o);if(!o)return pvMsg('Not saved');pvSave(o);pvClose();toast('✔ Newspaper saved')}
+async function paperDel(f){const p=f.id?PV.items.get(f.id):f.seed;if(!p||!await uiAsk('Remove this newspaper?',[['Name',p.title||'']],[['ok','Remove',''],UI_NO],'You can bring it back from ⚙ Settings → Deleted items.'))return;pvClose();const was={...p};delete was.id;pvSave({id:p.id,kind:'trash',was,delAt:Date.now()});uiUndo('Removed: '+p.title,()=>pvRestore(p.id))}
+
 /* ---------- forms (one sheet) ---------- */
 function pvSheet(html){let o=$("pv_o");if(!o){o=document.createElement('div');o.id='pv_o';o.onclick=e=>{if(e.target===o)pvClose()};document.body.appendChild(o)}o.innerHTML=`<form class="pvsheet" id="pv_f" onsubmit="event.preventDefault();pvSubmit()">${html}<div class="pvmsg" id="pv_fm"></div><div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn g" id="pv_del" style="display:none" onclick="pvDelArm()">Delete</button><span style="flex:1"></span><button type="button" class="btn g" onclick="pvClose()">Cancel</button><button class="btn" id="pv_sv">Save</button></div></form>`;o.style.display='flex';setTimeout(()=>{const f=o.querySelector('input:not([type=hidden]):not([type=file])');if(f&&!o.contains(document.activeElement))f.focus()},40)}
 function pvClose(){const o=$("pv_o");if(o)o.style.display='none';PV.f=null}
 function pvMsg(t,bad){const m=$("pv_fm");if(m){m.textContent=t;m.className='pvmsg'+(bad?' neg':'')}}
-async function pvDelArm(){const f=PV.f;if(f&&await pvAskDel(f.id))pvClose()}
+async function pvDelArm(){const f=PV.f;if(f&&f.kind==='paper')return paperDel(f);if(f&&await pvAskDel(f.id))pvClose()}
 const pvIn=(id,l,v,t='text',x='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(v??'')}" ${x}></label>`;
 function pvForm(kind,id,pre){const it=id?PV.items.get(id):null,v=it||pre||{};PV.f={kind,base:it?{...it}:null,id:it?it.id:'',file:v.file||'',fn:v.fn||0,ftype:v.ftype||'',fname:v.fname||'',thumb:v.thumb||'',blob:pre&&pre.blob};
   const H={expense:'Expense',bill:'Bill / renewal',warranty:'Warranty'}[kind];
@@ -968,7 +984,7 @@ function pvDocForm(id){const d=id?PV.items.get(id):null;PV.f={kind:'doc',base:d?
   if(d)$("pv_del").style.display=''}
 async function pvSubmit(){const f=PV.f;if(!f)return;if(f.kind==='set')return setSave();if(f.kind==='info')return pvClose();if(PV.saving)return;const sv=$("pv_sv");sv.disabled=true;
   PV.saving=1;try{
-    if(/^cash/.test(f.kind))return await pvCashSubmit(f);if(f.kind==='ccbill')return await ccSubmit(f);if(f.kind==='ccpay')return await ccPaySubmit(f);if(f.kind==='income')return await incSubmit(f);
+    if(/^cash/.test(f.kind))return await pvCashSubmit(f);if(f.kind==='ccbill')return await ccSubmit(f);if(f.kind==='ccpay')return await ccPaySubmit(f);if(f.kind==='income')return await incSubmit(f);if(f.kind==='paper')return await paperSubmit(f);
     if(f.kind==='photo')return await pvPicSubmit();
     const k=f.kind,old=f.base||{};let o;
     if(k==='doc')o={...old,id:f.id||pvId(),kind:'doc',title:$("pd_t").value.trim(),dcat:$("pd_c").value,remind:$("pd_r").value,tags:pvTags($("pd_tg").value),note:$("pd_n").value.trim(),file:f.file,fn:f.fn,ftype:f.ftype,fname:f.fname};
@@ -997,7 +1013,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 19 · 26 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 20 · 26 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const p=$("ui_toast");if(p)p.remove();const d=document.createElement("div");d.id="ui_toast";d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
