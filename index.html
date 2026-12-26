@@ -206,7 +206,23 @@ const PV_BT=['Bill','Subscriptions','EMI','Insurance','Rent','Other'];
 const PV_FQ={1:'Monthly',2:'Every 2 months',3:'Every 3 months',6:'Every 6 months',12:'Yearly',0:'Only once'};
 const PV_MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const PV_SUBS=[["home","Home","🏠"],["ai","AI News","📰"],["exp","Expenses","💸"],["bills","Bills","🧾"],["war","Warranty","🛡️"],["bud","Budget","📊"],["pics","Photos","📷"],["docs","Documents","📁"],["links","Links","🔗"]];
-const PV_LINKS=[["Haryana civil lists",[["IAS Civil List","http://203.100.79.142/iasmain.aspx","IAS officers of Haryana cadre"],["HCS Civil List","http://203.100.79.142/hcsmain.aspx","HCS officers"],["District wise Civil List","http://203.100.79.142/frmDTOList.aspx","Officers posted in each district"]]]];
+const PV_LINKS=[
+["Latest orders & instructions",[
+["Chief Secretary — What's New","https://csharyana.gov.in/latestnew","Newest letters, transfers & postings (updated daily)"],
+["Chief Secretary — Instructions","https://csharyana.gov.in/public-information/?publicinfo=1","HR / Personnel instructions for all departments"],
+["Chief Secretary — Transfers & Promotions","https://csharyana.gov.in/public-information/?publicinfo=14","IAS / HCS posting orders"],
+["Finance Dept — What's New","https://finhry.gov.in/whats-new/whats-new/","DA, LTC, loans, budget and other new letters"],
+["Finance Dept — Notifications & Orders","https://finhry.gov.in/notification-order/","All Finance Department orders"]]],
+["Tehsil / SDO — Revenue Department",[
+["Revenue — Circulars & Orders","https://revenueharyana.gov.in/document-category/circulars/","FCR instructions sent to DCs, SDMs, Tehsildars"],
+["Revenue — Notifications","https://revenueharyana.gov.in/notifications/","Rules, amendments, village name changes"],
+["Revenue — Acts, Rules & Standing Orders","https://revenueharyana.gov.in/acts-rules-notifications-circulars/","Standing orders, transfer orders, acts in one place"],
+["Jamabandi (land records)","https://jamabandi.nic.in/","Jamabandi, mutation (intkal), khasra details"],
+["Yamunanagar district — DC / SDM / Tehsil notices","https://yamunanagar.gov.in/","District website: open the Notices / Orders menu"]]],
+["Haryana civil lists",[
+["IAS Civil List","http://203.100.79.142/iasmain.aspx","IAS officers of Haryana cadre"],
+["HCS Civil List","http://203.100.79.142/hcsmain.aspx","HCS officers"],
+["District wise Civil List","http://203.100.79.142/frmDTOList.aspx","Officers posted in each district"]]]];
 const pvOwner=()=>!!PV.uid;
 const pvRs=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
 const pvP=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return new Date(y||2000,(m||1)-1,d||1)};
@@ -335,7 +351,7 @@ function pvLists(){
   if(PV.sub==="pics"&&$("pv_gal"))pvGal();
   if(PV.sub==="docs"&&$("pv_dl"))pvDocList();
   if(PV.sub==="ai"&&$("pv_nlist"))pvNList()}
-function pvLinks(){return PV_LINKS.map(([g,ls])=>`<div class="card"><h3>${esc(g)}</h3>${ls.map(([t,u,d])=>`<a class="pvlink" href="${esc(u)}" target="_blank" rel="noopener"><div><b>${esc(t)}</b><div class="muted">${esc(d)}</div></div><span class="go">Open ↗</span></a>`).join('')}</div>`).join('')+`<p class="muted">The civil-list pages are on a government server that uses http, so Safari may show "Not Secure". That is fine for viewing the lists.</p>`}
+function pvLinks(){return PV_LINKS.map(([g,ls])=>`<div class="card"><h3>${esc(g)}</h3>${ls.map(([t,u,d])=>`<a class="pvlink" href="${esc(u)}" target="_blank" rel="noopener"><div><b>${esc(t)}</b><div class="muted">${esc(d)}</div></div><span class="go">Open ↗</span></a>`).join('')}</div>`).join('')+`<p class="muted">Civil-list pages use http, so Safari may show "Not Secure" — fine for viewing. For the newest postings, Chief Secretary → Transfers & Promotions is always current.</p>`}
 function pvCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t=['Date,Item,Category,Shop,Paid by,Amount,Note'].concat((PV.xr||[]).map(e=>[e.date,e.title,e.cat,e.shop,e.pay,e.amount,e.note].map(q).join(','))).join('\n');navigator.clipboard.writeText(t).then(()=>toast("✔ Copied — paste into Excel"),()=>alert("Copy failed"))}
 
 function pvBills(){const bs=pvL('bill').sort((a,b)=>((a.done?1:0)-(b.done?1:0))||(a.due<b.due?-1:1));
@@ -546,7 +562,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 14 · 26 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 15 · 26 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
