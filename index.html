@@ -222,11 +222,16 @@ header small:not(.ver){display:none}.ver{display:inline-block;margin:0;white-spa
 /* Update 16: cash */
 .pvcashb{display:flex;width:100%;align-items:center;gap:10px;margin:0 0 12px;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-height:52px;padding:10px 16px}.pvcashb span{flex:1;font-weight:700}.pvcashb b{font-size:20px;color:#ffd166}.pvcashb i{font-style:normal;color:var(--mute);font-size:22px}
 .pvcs b{font-size:clamp(19px,3.2vw,32px);overflow-wrap:anywhere}
+/* Update 23: calendar, 11 tiles */
+.calm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0;text-align:center}.calm span{font-size:12px;padding:4px 0}
+.calm button{font:inherit;min-height:46px;padding:5px 0 3px;border:1px solid transparent;border-radius:10px;background:#ffffff08;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.calm .has{background:#ffffff16;font-weight:800}.calm .td{border-color:#ffd166}.calm .on{background:#e5383b;color:#fff}.calm i{display:flex;gap:3px;height:6px}.calm u{width:6px;height:6px;border-radius:50%;background:#ffd166}.calm .c-bill,.calm .c-cc{background:#7fb0ff}.calm .c-doc{background:#5ee69a}.calm .c-warranty{background:#ffb35c}.calm .on u{background:#fff}
+.cals{padding-left:1.2em;display:grid;gap:10px;margin:10px 0}.cals li::marker{color:var(--mute)}
 /* Update 22: Links page, 10 tiles */
 .pvlink{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.pvlink:last-child{border-bottom:0}.pvlink>div{min-width:0}.pvlink b{font-size:16px}.pvlink .go{flex:none;padding:9px 12px;border-radius:10px;background:#e5383b;color:#fff;font-weight:800;font-size:13px}
-@media(min-width:821px){.pvnav{grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}.pvnav .pvtile{padding-left:2px;padding-right:2px}}
-@media(max-width:820px){.pvnav{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:560px){.pvnav{grid-template-columns:repeat(3,minmax(0,1fr))}.pvnav .pvtile:last-child{grid-column:1/-1;min-height:52px;aspect-ratio:auto}}
+@media(min-width:821px){.pvnav{grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}.pvnav .pvtile{padding-left:1px;padding-right:1px}.pvnav .pvtile span{letter-spacing:.02em;font-size:clamp(10.5px,1vw,12px)}}
+@media(max-width:820px){.pvnav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:560px){.pvnav{grid-template-columns:repeat(6,minmax(0,1fr))}.pvnav .pvtile{grid-column:span 2;min-height:66px}.pvnav .pvtile:nth-last-child(-n+2){grid-column:span 3;min-height:56px}}
 /* Update 20 */
 .pvpap{margin-bottom:12px}.pvpap a.btn{text-decoration:none}
 /* Update 17 */
@@ -248,7 +253,7 @@ const PV_DC=['ID cards','Property','Vehicle','Insurance','Bank / Tax','Medical',
 const PV_BT=['Bill','Subscriptions','EMI','Insurance','Rent','Other'];
 const PV_FQ={1:'Monthly',2:'Every 2 months',3:'Every 3 months',6:'Every 6 months',12:'Yearly',0:'Only once'};
 const PV_MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const PV_SUBS=[["home","Home","🏠"],["ai","AI News","📰"],["apps","New Apps","🧪"],["exp","Expenses","💸"],["bills","Bills","🧾"],["war","Warranty","🛡️"],["bud","Budget","📊"],["pics","Photos","📷"],["docs","Documents","📁"],["links","Links","🔗"]];
+const PV_SUBS=[["home","Home","🏠"],["cal","Calendar","📅"],["ai","AI News","📰"],["apps","New Apps","🧪"],["exp","Expenses","💸"],["bills","Bills","🧾"],["war","Warranty","🛡️"],["bud","Budget","📊"],["pics","Photos","📷"],["docs","Documents","📁"],["links","Links","🔗"]];
 /* every address below was opened and checked on 26 Dec 2026 */
 const PV_LINKS=[
 ["Latest orders & instructions",[
@@ -294,7 +299,7 @@ function pvBoot(){
   PV.unsub=F.onSnapshot(F.collection(FB.db,"users",PV.uid,"items"),{includeMetadataChanges:true},snap=>{
     const m=new Map();snap.docs.forEach(d=>m.set(d.id,pvNorm({...d.data(),id:d.id})));
     PV.items=m;PV.loaded=true;if(!PV.migrated){PV.migrated=1;try{pvMigrate([...m.values()])}catch(e){}}PV.err='';PV.pend=snap.docs.filter(d=>d.metadata&&d.metadata.hasPendingWrites).length;PV.cache=!!(snap.metadata&&snap.metadata.fromCache);
-    pvRefresh();
+    pvRefresh();calKick();
   },e=>{PV.err=String(e&&(e.code||e.message)||e);pvRefresh()});
 }
 /* writes go to the phone first and sync later – never wait for the server (that is what makes offline work) */
@@ -380,7 +385,7 @@ let uiErrAt=0;function uiErr(e){const m=String((e&&(e.message||e.code))||e||'');
 addEventListener('error',e=>{if(e.message)uiErr(e.error||e.message)});addEventListener('unhandledrejection',e=>uiErr(e.reason));
 
 /* one badly filled record must not stop a page: clean it in memory only, the stored record is not changed */
-function pvNorm(o){const S=['title','shop','note','cat','place','group','dcat','btype','pay','by','name','date','due','remind','lastPaid','file','fname','ftype','thumb','topics','testMail','st','vid','url','dir','reason','start','bank','last4','month','itype','paidOn','url2','until','grp'];
+function pvNorm(o){const S=['title','shop','note','cat','place','group','dcat','btype','pay','by','name','date','due','remind','lastPaid','file','fname','ftype','thumb','topics','testMail','st','vid','url','dir','reason','start','bank','last4','month','itype','paidOn','url2','until','grp','time','rep','rem'];
   S.forEach(k=>{const v=o[k];if(v===undefined||typeof v==='string')return;if(v&&typeof v.seconds==='number')o[k]=pvYmd(new Date(v.seconds*1000));else o[k]=v===null||typeof v==='object'?'':String(v)});
   ['amount','freq','months','again','fn','open','app','diff','min','paid','gross','ded'].forEach(k=>{const v=o[k];if(v===undefined||typeof v==='number'&&isFinite(v))return;const n=parseFloat(String(v??'').replace(/[₹,\s]/g,''));o[k]=isFinite(n)?n:0});
   if(o.tags!==undefined)o.tags=Array.isArray(o.tags)?o.tags.map(x=>String(x??'')):typeof o.tags==='string'?pvTags(o.tags):[];
@@ -401,7 +406,7 @@ const pvBadSave=e=>{toast("⚠ Not saved to wallet: "+(e.code||e.message||e));if
 function pvPatch(id,kind,f,ch){if(!PV.uid)return uiSay('Wallet not loaded yet');const it=PV.items.get(id)||{id,kind},m={...(it[f]||{})},w={};Object.entries(ch).forEach(([k,v])=>{if(v===null){delete m[k];w[k]=FB.F.deleteField()}else{m[k]=v;w[k]=v}});
   const ts=Date.now();PV.items.set(id,{...it,[f]:m,ts});try{if(Object.keys(w).length)FB.F.setDoc(FB.F.doc(FB.db,"users",PV.uid,"items",id),{kind,ts,[f]:w},{merge:true}).catch(pvBadSave)}catch(e){pvBadSave(e)}pvRefresh()}
 /* the form was open while another device changed the same entry: keep both changes, ask only if the same field differs */
-const PV_FN={title:'Name',amount:'Amount',date:'Date',due:'Due date',cat:'Category',shop:'Shop',pay:'Paid by',note:'Note',months:'Warranty months',freq:'Repeats',again:'Buy again days',btype:'Type',group:'Type',dcat:'Category',remind:'Remind on',place:'Place',tags:'Tags',file:'File',done:'Finished',reason:'Reason',min:'Minimum due',paid:'Paid',bank:'Bank',last4:'Card digits',month:'Month',gross:'Before cuts',ded:'Cuts',itype:'Type',url:'Link',url2:'Website',until:'Subscription till'};
+const PV_FN={title:'Name',amount:'Amount',date:'Date',due:'Due date',cat:'Category',shop:'Shop',pay:'Paid by',note:'Note',months:'Warranty months',freq:'Repeats',again:'Buy again days',btype:'Type',group:'Type',dcat:'Category',remind:'Remind on',place:'Place',tags:'Tags',file:'File',done:'Finished',reason:'Reason',min:'Minimum due',paid:'Paid',bank:'Bank',last4:'Card digits',month:'Month',gross:'Before cuts',ded:'Cuts',itype:'Type',url:'Link',url2:'Website',until:'Subscription till',time:'Time',rep:'Repeat',rem:'Remind me'};
 async function pvFinal(f,o){if(!f.id||!f.base)return o;const cur=PV.items.get(f.id),b=f.base;
   if(!cur||cur.kind!==b.kind){const a=await uiAsk('This entry was deleted on another device',[['Name',o.title||'']],[['new','Save it as a new entry',''],UI_NO]);return a?{...o,id:pvId()}:null}
   const out={...cur,...o},cf=[];Object.keys(o).forEach(k=>{if(k==='ts'||k==='id'||pvSame(cur[k],b[k]))return;if(pvSame(o[k],b[k]))out[k]=cur[k];else if(!pvSame(o[k],cur[k])&&PV_FN[k])cf.push(k)});
@@ -410,7 +415,7 @@ async function pvFinal(f,o){if(!f.id||!f.base)return o;const cur=PV.items.get(f.
   if(!a)return null;if(a==='them')cf.forEach(k=>{(k==='file'?['file','fn','ftype','fname','thumb']:[k]).forEach(x=>{if(cur[x]===undefined)delete out[x];else out[x]=cur[x]})});return out}
 
 /* delete = move to "Deleted items"; the file stays until "Delete forever" */
-const PV_KN={expense:'Expense',bill:'Bill',warranty:'Warranty',photo:'Photo',doc:'Document',app:'App card',cash:'Cash entry',ccbill:'Card bill',income:'Pay / pension',paper:'Newspaper / link'};
+const PV_KN={expense:'Expense',bill:'Bill',warranty:'Warranty',photo:'Photo',doc:'Document',app:'App card',cash:'Cash entry',ccbill:'Card bill',income:'Pay / pension',paper:'Newspaper / link',date:'Date'};
 const pvRows=i=>[['Type',PV_KN[i.kind]||i.kind||''],['Name',i.title||i.name||'(no name)'],...(['expense','bill','warranty','cash','ccbill','income'].includes(i.kind)?[['Amount',pvRs(i.amount)]]:[]),...(['bill','ccbill'].includes(i.kind)?[['Due date',pvFd(i.due)||'Date missing']]:i.kind==='doc'?(pvOk(i.remind)?[['Remind on',pvFd(i.remind)]]:[]):i.kind==='paper'?[]:[['Date',pvFd(i.date)||'Date missing']])];
 async function pvAskDel(id){const it=PV.items.get(id);if(!it||it.kind==='trash')return toast('This entry is already gone'),false;
   if(!await uiAsk('Delete this?',pvRows(it),[['ok','Delete',''],UI_NO],'It moves to ⚙ Settings → Deleted items, and you can bring it back.'))return false;pvDel(id);return true}
@@ -474,7 +479,7 @@ function pvRefresh(){
   if(!$("pv_body"))return;
   const s=$("pv_sync");if(s)s.textContent=PV.err?("⚠ "+(/permission/.test(PV.err)?"Firebase rules not added yet":PV.err)):!PV.loaded?"⏳ Loading…":PV.pend?`📴 ${PV.pend} entries saved on this device — they will sync when internet returns`:PV.cache&&!navigator.onLine?"📴 Offline — keep adding entries, they will sync later":"☁ All synced";
   if(PV.err&&/permission/.test(PV.err)){$("pv_body").innerHTML=`<div class="card"><h3>One-time setup</h3><p>Put this in Firebase console → Firestore Database → Rules and press <b>Publish</b> , then refresh the app:</p><pre class="rules">${esc(RULES)}</pre><button class="btn g" onclick="navigator.clipboard.writeText(RULES).then(()=>toast('✔ Copied'))">Copy</button></div>`;return}
-  const f={home:pvHome,exp:pvExp,bills:pvBills,war:pvWar,bud:pvBud,pics:pvPics,docs:pvDocs,ai:pvAI,apps:pvAppsTab,cash:pvCashTab,cc:pvCcTab,pay:pvPayTab,links:pvLinks}[PV.sub]||pvHome;
+  const f={home:pvHome,exp:pvExp,bills:pvBills,war:pvWar,bud:pvBud,pics:pvPics,docs:pvDocs,ai:pvAI,apps:pvAppsTab,cash:pvCashTab,cc:pvCcTab,pay:pvPayTab,links:pvLinks,cal:pvCalTab}[PV.sub]||pvHome;
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pv_body .pvkeep")){pvLists();return}
   try{$("pv_body").innerHTML=f();pvLists()}catch(e){console.error(e);$("pv_body").innerHTML=`<div class="card"><h3>⚠ This page could not open</h3><p class="muted">${esc(e.message||e)}</p><p>Your entries are safe and the other pages still work.</p><button class="btn" onclick="appRefresh()">Refresh app</button></div>`}
   pvInfoDraw()}
@@ -497,7 +502,7 @@ function pvHome(){
   const row=(a,b,c)=>`<div class="pvrow"><div><b>${a}</b><div class="muted">${b}</div></div><div style="text-align:right">${c}</div></div>`;
   const wn=ws.length,dn=ds.length,bn=soon.length,od=bills.filter(x=>pvDiff(x.due,t)<0).length;
   return `<div class="pvstats"><div class="pvstat"><b style="color:#ffd166">${pvRs(cur)}</b><span>Spent this month</span></div><div class="pvstat${od?' hot':''}"><b style="color:#7fb0ff">${bn}</b><span>${od?od+' late · ':''}Bills due (10 days)</span></div><div class="pvstat"><b style="color:#5ee69a">${wn}</b><span>Warranties ending soon</span></div><div class="pvstat${dn?' hot':''}"><b style="color:#ffb35c">${dn}</b><span>Document reminders</span></div></div>
-  <button class="btn pvbigbtn" onclick="pvForm('expense')">＋ Add expense</button>${paperBox()}
+  <button class="btn pvbigbtn" onclick="pvForm('expense')">＋ Add expense</button>${calHome()}${paperBox()}
   ${pvCashHome()}${pvIncHome()}
   <div class="pvg2"><div class="card"><div class="muted">Spent this month (${PV_MN[+cm.slice(5)-1]} ${cm.slice(0,4)})</div><div class="pvbig">${pvRs(cur)}</div>
    <div class="muted">${prev?`Whole last month: ${pvRs(prev)} — so far <b class="${cur>prev?'neg':''}">${Math.round(cur/prev*100)}%</b>`:'No record for last month'}</div>
@@ -957,6 +962,135 @@ async function paperSubmit(f){const bad=(id,m)=>{pvMsg('⚠ '+m,1);const e=$(id)
   o=await pvFinal(f,o);if(!o)return pvMsg('Not saved');pvSave(o);pvClose();toast('✔ Saved')}
 async function paperDel(f){const p=f.id?PV.items.get(f.id):f.seed;if(!p||!await uiAsk(f.grp==='link'?'Remove this link?':'Remove this newspaper?',[['Name',p.title||'']],[['ok','Remove',''],UI_NO],'You can bring it back from ⚙ Settings → Deleted items.'))return;pvClose();const was={...p};delete was.id;pvSave({id:p.id,kind:'trash',was,delAt:Date.now()});uiUndo('Removed: '+p.title,()=>pvRestore(p.id))}
 
+/* ---------- Calendar (Update 23): dates live in the wallet; the owner's own Google Script copies them to a "Self Wallet" Google calendar ---------- */
+const CAL_T=['Driving licence','Vehicle insurance','PUC certificate','Vehicle fitness / RC','Passport','Health insurance','Life insurance premium','Birthday','Anniversary','Meeting','Holiday / travel','Other'];
+const CAL_SRC={date:'Dates',doc:'Documents',bill:'Bills',cc:'Card bills',warranty:'Warranty',paper:'Subscriptions'};
+const CAL_REM=[['28,7,1','4 weeks, 1 week and 1 day before'],['7,1','1 week and 1 day before'],['1','1 day before'],['','No reminder']];
+const CAL_REP=[['','Only once'],['y','Every year'],['m','Every month']];
+/* birthdays may be before 2000, so not pvDay here */
+const calDay=d=>pvOk(d)&&d>'1900'&&d<'2100'&&pvYmd(pvP(d))===d;
+const calTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t||'')?t:'';
+/* every dated thing in the wallet, in one shape */
+function calItems(){const o=[],add=(id,src,t,d,open,x={})=>{if(calDay(d))o.push({id,src,t:String(t||'(no name)').slice(0,150),d,open,time:'',rep:'',rem:'7,1',n:'',...x})},q=i=>esc(String(i.id));
+  pvL('date').forEach(i=>add(i.id,'date',i.title,i.date,`calForm('${q(i)}')`,{time:calTime(i.time),rep:['y','m'].includes(i.rep)?i.rep:'',rem:CAL_REM.some(r=>r[0]===i.rem)?i.rem:'1',n:i.note||''}));
+  pvL('doc').forEach(i=>add(i.id,'doc','Document: '+(i.title||''),i.remind,`pvDocForm('${q(i)}')`));
+  pvL('bill').filter(i=>!i.done).forEach(i=>add(i.id,'bill','Bill due: '+(i.title||'')+(+i.amount?' '+pvR2(i.amount):''),i.due,`pvForm('bill','${q(i)}')`));
+  ccDue().forEach(i=>add(i.id,'cc','Card bill due: '+(i.title||'')+' '+pvR2(i.amount),i.due,`ccForm('${q(i)}')`));
+  pvL('warranty').filter(i=>pvOk(i.date)&&+i.months>0).forEach(i=>add(i.id,'warranty','Warranty ends: '+(i.title||''),pvAddM(i.date,+i.months),`pvForm('warranty','${q(i)}')`));
+  pvL('paper').forEach(i=>add(i.id,'paper',(i.grp==='link'?'':'Subscription ends: ')+(i.title||''),i.until,`paperForm('${q(i)}')`));return o}
+/* a repeating date falls only in months that have that day, the same as in Google */
+function calOn(i,d){if(i.d===d)return true;if(!i.rep||d<i.d)return false;return i.rep==='y'?i.d.slice(5)===d.slice(5):i.d.slice(8)===d.slice(8)}
+function calNext(i,from){if(!i.rep||i.d>=from)return i.d;const[y,m]=from.split('-').map(Number),p=n=>String(n).padStart(2,'0');for(let k=0;k<100;k++){const d=i.rep==='y'?(y+k)+i.d.slice(4):(y+Math.floor((m-1+k)/12))+'-'+p((m-1+k)%12+1)+i.d.slice(7);if(d>=from&&pvDay(d))return d}return i.d}
+const calSoon=(n,days)=>{const t=pvT(),l=calItems().map(i=>({...i,nx:calNext(i,t)})).filter(i=>i.nx>=t&&(!days||pvDiff(i.nx,t)<=days)).sort((a,b)=>(a.nx+(a.time||'')).localeCompare(b.nx+(b.time||'')));return n?l.slice(0,n):l};
+const calRow=(i,d)=>{const n=pvDiff(d,pvT());return `<div class="pvrow pvc" onclick="${i.open}"><div><b>${esc(i.t)}</b><div class="muted">${pvFd(d)}${i.time?' · '+i.time:''}${i.rep?' · '+(i.rep==='y'?'every year':'every month'):''} · ${CAL_SRC[i.src]}</div></div><span class="pill ${n<0?'':n<=3?'p-r':n<=15?'p-w':'p-g'}">${n<0?'passed':n===0?'Today':n===1?'Tomorrow':n+' days'}</span></div>`};
+const calHome=()=>{const l=pvL('date').length?calSoon(0,30).filter(i=>i.src==='date').slice(0,4):[];return l.length?`<div class="card" style="margin-bottom:12px"><h3>📅 Coming dates</h3>${l.map(i=>calRow(i,i.nx)).join('')}</div>`:''};
+function pvCalTab(){const t=pvT();PV.clm=/^\d{4}-(0[1-9]|1[0-2])$/.test(PV.clm||'')?PV.clm:t.slice(0,7);PV.cld=pvDay(PV.cld)?PV.cld:t;const m=PV.clm,first=m+'-01',lead=pvP(first).getDay(),nd=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),all=calItems(),by={};
+  for(let k=1;k<=nd;k++){const d=m+'-'+String(k).padStart(2,'0');by[d]=all.filter(i=>calOn(i,d))}
+  const mv=n=>`PV.clm=pvAddM('${first}',${n}).slice(0,7);PV.cld=PV.clm===pvT().slice(0,7)?pvT():PV.clm+'-01';pvRefresh()`,sel=PV.cld.slice(0,7)===m?PV.cld:first,sl=(by[sel]||[]).sort((a,b)=>(a.time||'').localeCompare(b.time||'')),up=calSoon(30);
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn" onclick="calForm('','${sel}')">+ Add date</button><button class="btn g" onclick="calSetup()">${PV.cal&&PV.cal.url?(PV.calErr?'⚠ Google Calendar':'✔ Google Calendar'):'Connect Google Calendar'}</button></div>
+  ${PV.cal&&PV.cal.url&&PV.calErr?`<p class="pvdupn">⚠ Not sent to Google Calendar yet: ${esc(PV.calErr)} <button class="btn g s" onclick="calSync(1)">Try again</button></p>`:''}
+  <div class="pvg2 calg"><div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="btn g s" aria-label="Previous month" onclick="${mv(-1)}">‹</button><b>${pvMl(m)}</b><button class="btn g s" aria-label="Next month" onclick="${mv(1)}">›</button></div>
+  <div class="calm">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span class="muted">${x}</span>`).join('')}${'<span></span>'.repeat(lead)}${Object.keys(by).map(d=>`<button class="${d===t?'td ':''}${d===sel?'on ':''}${by[d].length?'has':''}" aria-label="${pvFd(d)}${by[d].length?', '+by[d].length+' entries':''}" aria-pressed="${d===sel}" onclick="PV.cld='${d}';pvRefresh()">${+d.slice(8)}<i>${by[d].slice(0,3).map(i=>`<u class="c-${i.src}"></u>`).join('')}</i></button>`).join('')}</div>
+  <h4 class="fh">${pvFd(sel)}</h4>${sl.length?sl.map(i=>calRow(i,sel)).join(''):'<p class="muted">Nothing on this day.</p>'}</div>
+  <div class="card"><h3>Coming up</h3>${up.length?up.map(i=>calRow(i,i.nx)).join(''):pvEmpty('Add a date once: driving licence, insurance, passport, birthday, meeting. Bills, card bills, warranties and document reminders come here by themselves.')}</div></div>`}
+function calForm(id,day){const e=id?PV.items.get(id):null,v=e||{};PV.f={kind:'date',base:e?{...e}:null,id:e?e.id:''};
+  pvSheet(`<h3>${e?'Edit':'Add'} date</h3><div class="pvfg"><label class="w">What is it<input id="cl_t" list="cl_l" required maxlength="120" value="${esc(v.title||'')}" placeholder="e.g. Driving licence expires" onchange="calGuess()"><datalist id="cl_l">${CAL_T.slice(0,-1).map(x=>`<option>${x}</option>`).join('')}</datalist></label>${pvIn('cl_d','Date',v.date||day||pvT(),'date','required')}${pvIn('cl_h','Time (if any)',calTime(v.time),'time')}<label>Repeat<select id="cl_r">${CAL_REP.map(([k,l])=>`<option value="${k}"${(v.rep||'')===k?' selected':''}>${l}</option>`).join('')}</select></label><label>Remind me<select id="cl_m">${CAL_REM.map(([k,l])=>`<option value="${k}"${(e?(v.rem??'1'):'28,7,1')===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="w">Note<textarea id="cl_n" rows="2">${esc(v.note||'')}</textarea></label></div>${PV.cal&&PV.cal.url?'<p class="muted">Goes to your Google Calendar by itself after Save.</p>':''}`);if(e)$("pv_del").style.display=''}
+function calGuess(){if(PV.f&&PV.f.id)return;const t=$("cl_t").value.toLowerCase();if(/birthday|anniversary/.test(t)){$("cl_r").value='y';$("cl_m").value='1'}else if(/meeting|appointment/.test(t))$("cl_m").value='1'}
+async function calSubmit(f){const bad=(id,m)=>{pvMsg('⚠ '+m,1);const e=$(id);if(e)e.focus()},g=i=>$(i).value.trim();let o={...(f.base||{}),id:f.id||pvId(),kind:'date',title:g('cl_t'),date:g('cl_d'),time:calTime(g('cl_h')),rep:g('cl_r'),rem:$("cl_m").value,note:g('cl_n')};
+  if(!o.title)return bad('cl_t','Write what this date is for');if(!calDay(o.date))return bad('cl_d','The date is not correct');
+  if(!o.rep&&o.date<pvT()&&!(f.base&&f.base.date===o.date)&&!await uiAsk('This date has already passed',[['Name',o.title],['Date',pvFd(o.date)]],[['ok','Save anyway',''],UI_NO]))return;
+  if(!f.id){const d=pvL('date').find(x=>x.date===o.date&&x.title.trim().toLowerCase()===o.title.toLowerCase());if(d&&!await uiAsk('This looks already entered',pvRows(d),[['ok','Save again',''],UI_NO]))return}
+  o=await pvFinal(f,o);if(!o)return pvMsg('Not saved');pvSave(o);pvClose();toast('✔ Date saved')}
+
+/* ---- sending to Google: the whole list goes, the script adds, changes or removes only what differs ---- */
+const calRef=()=>FB.F.doc(FB.db,"users",PV.uid,"private","cal");
+async function calLoad(){if(!PV.uid)return;try{const d=await FB.F.getDoc(calRef());PV.cal=d.exists()?d.data():{}}catch(e){PV.cal=PV.cal||null}pvRefresh()}
+function calPut(ch){PV.cal={...(PV.cal||{}),...ch};return FB.F.setDoc(calRef(),ch,{merge:true})}
+/* minutes before the start: 9 in the morning for a whole-day date; Google allows at most 4 weeks */
+const calMin=i=>i.rem.split(',').filter(Boolean).map(x=>+x*1440-(i.time?0:540)).concat(i.time?[60]:[]).filter(x=>x>=5&&x<=40320);
+function calWant(){const skip=(PV.cal&&PV.cal.skip)||[],t=pvT();return calItems().filter(i=>!skip.includes(i.src)).sort((a,b)=>(calNext(a,t)<t)-(calNext(b,t)<t)||a.d.localeCompare(b.d)||(a.id<b.id?-1:1)).slice(0,400).map(i=>({id:i.src+'_'+i.id,t:i.t,d:i.d,h:i.time,r:i.rep,m:calMin(i),n:String(i.n||'').slice(0,300)})).sort((a,b)=>a.id<b.id?-1:1)}
+const calHash=l=>{const s=JSON.stringify(l);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return l.length+'-'+h.toString(36)};
+async function calCall(body){let r;try{r=await fetch(PV.cal.url,{method:'POST',body:JSON.stringify({key:PV.cal.key,...body})})}catch(e){throw new Error(navigator.onLine?'Google did not answer. In the script, "Who has access" must be Anyone':'No internet')}
+  let j;try{j=JSON.parse(await r.text())}catch(e){throw new Error('This link did not give the right answer. Deploy the script again as a Web app, access: Anyone')}
+  if(!j||!j.ok)throw new Error(j&&j.err==='key'?'The code in Google Script is old. Copy the code again and deploy a new version':String(j&&j.err||'Google Script failed').slice(0,160));return j}
+function calKick(){if(!PV.cal||!PV.cal.url||!PV.loaded||PV.cache||!navigator.onLine||PV.calBusy)return;clearTimeout(PV.calT);PV.calT=setTimeout(()=>calSync(),PV.calGap||4000)}
+async function calSync(force){if(!PV.cal||!PV.cal.url||PV.calBusy||!PV.loaded||PV.cache)return;const l=calWant(),h=calHash(l);if(!force&&(h===PV.cal.h||(PV.calErr&&Date.now()<(PV.calWait||0))))return;
+  PV.calBusy=1;try{let j;for(let n=0;n<30;n++){j=await calCall({items:l});if(!j.more)break}if(j.more)throw new Error('Too many dates at once. Press Try again');PV.calErr='';PV.calFail=0;calPut({h,ts:Date.now(),n:l.length}).catch(()=>{});if(force)toast(`✔ ${l.length} dates are in Google Calendar`)}
+  catch(e){const first=!PV.calErr;PV.calErr=e.message||String(e);PV.calFail=(PV.calFail||0)+1;PV.calWait=Date.now()+Math.min(30,2**PV.calFail)*60000;if(force||first)toast('⚠ Google Calendar: '+PV.calErr)}
+  finally{PV.calBusy=0;pvRefresh();if(PV.f&&PV.f.kind==='calset')calSetDraw()}}
+addEventListener('online',()=>{PV.calWait=0;calKick()});
+const calCode=()=>`/* Self Wallet -> Google Calendar. Works only inside your own Google account.
+   It touches only the calendar named "Self Wallet". */
+var KEY = '${PV.cal.key}';
+var NAME = 'Self Wallet';
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function doGet() { return out({ ok: true, app: 'Self Wallet calendar is ready' }); }
+function getCal() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('cal'), c = id ? CalendarApp.getCalendarById(id) : null;
+  if (!c) {
+    c = CalendarApp.createCalendar(NAME, { timeZone: 'Asia/Kolkata' });
+    c.setSelected(true);
+    p.deleteAllProperties();
+    p.setProperty('cal', c.getId());
+  }
+  return c;
+}
+function drop(c, g) { try { var s = c.getEventSeriesById(g); if (s) s.deleteEventSeries(); } catch (x) {} }
+function make(c, i) {
+  var o = { description: i.n || '' }, e, rec = null, F = 'yyyy-MM-dd HH:mm', a, b;
+  if (i.r === 'y') rec = CalendarApp.newRecurrence().addYearlyRule();
+  if (i.r === 'm') rec = CalendarApp.newRecurrence().addMonthlyRule();
+  if (i.h) {
+    a = Utilities.parseDate(i.d + ' ' + i.h, 'Asia/Kolkata', F);
+    b = new Date(a.getTime() + 3600000);
+    e = rec ? c.createEventSeries(i.t, a, b, rec, o) : c.createEvent(i.t, a, b, o);
+  } else {
+    a = Utilities.parseDate(i.d + ' 00:00', Session.getScriptTimeZone(), F);
+    e = rec ? c.createAllDayEventSeries(i.t, a, rec, o) : c.createAllDayEvent(i.t, a, o);
+  }
+  try { e.removeAllReminders(); (i.m || []).forEach(function (m) { e.addPopupReminder(m); }); }
+  catch (x) { drop(c, e.getId()); throw x; }
+  return e.getId();
+}
+function doPost(e) {
+  var q, lock = LockService.getScriptLock(), t0 = Date.now();
+  try { q = JSON.parse(e.postData.contents); } catch (x) { return out({ ok: false, err: 'bad request' }); }
+  if (q.key !== KEY) return out({ ok: false, err: 'key' });
+  if (!lock.tryLock(20000)) return out({ ok: false, err: 'Busy, try again in a minute' });
+  try {
+    var c = getCal();
+    if (!Array.isArray(q.items)) return out({ ok: true, ping: true });
+    var p = PropertiesService.getScriptProperties(), have = p.getProperties(), want = {}, k, i, h, cur;
+    q.items.forEach(function (x) { want['e_' + x.id] = x; });
+    for (k in have) if (k.indexOf('e_') === 0 && !want[k]) {
+      if (Date.now() - t0 > 35000) return out({ ok: true, more: true });
+      drop(c, JSON.parse(have[k]).g); p.deleteProperty(k);
+    }
+    for (k in want) {
+      i = want[k]; h = JSON.stringify(i); cur = have[k] ? JSON.parse(have[k]) : null;
+      if (cur && cur.h === h) continue;
+      if (Date.now() - t0 > 35000) return out({ ok: true, more: true });
+      if (cur) { drop(c, cur.g); p.deleteProperty(k); }
+      p.setProperty(k, JSON.stringify({ g: make(c, i), h: h }));
+      Utilities.sleep(120);
+    }
+    return out({ ok: true, n: q.items.length });
+  } catch (x) { return out({ ok: false, err: String(x && x.message || x) }); }
+  finally { lock.releaseLock(); }
+}
+`;
+async function calSetup(){if(!PV.cal){await calLoad();if(!PV.cal)return uiSay('Could not load the calendar settings. Check the internet and try again.')}PV.f={kind:'calset'};pvSheet('<div id="cl_s"></div>');calSetDraw()}
+function calSetDraw(){const el=$("cl_s");if(!el)return;const c=PV.cal||{},on=!!c.url;$("pv_sv").textContent=on?'Close':'Save and test';
+  const src=`<h4 class="fh">What to send</h4><div class="row">${Object.entries(CAL_SRC).map(([k,l])=>`<button type="button" class="nchip" aria-pressed="${!(c.skip||[]).includes(k)}" onclick="calSkip('${k}')">${l}</button>`).join('')}</div>`;
+  el.innerHTML=on?`<h3>Google Calendar</h3><p>${PV.calBusy?'⏳ Sending…':PV.calErr?'⚠ '+esc(PV.calErr):'✔ Connected. New dates go by themselves.'}</p><p class="muted">Calendar name: <b>Self Wallet</b>${c.ts?` · last sent ${new Date(c.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} · ${+c.n||0} dates`:''}</p>${src}<div class="row" style="margin-top:12px"><button type="button" class="btn s" onclick="calSync(1)">Send now</button><button type="button" class="btn g s" onclick="calCopy()">Copy code again</button><button type="button" class="btn g s" onclick="calOff()">Disconnect</button></div>`
+  :`<h3>Connect Google Calendar</h3><p class="muted">One time only. A small script in your own Google account writes your dates in your calendar. Nobody else is in between.</p><ol class="cals"><li><button type="button" class="btn s" onclick="calCopy()">1. Copy code</button></li><li><a class="btn s" style="text-decoration:none" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">2. Open Google Script ↗</a> Choose the Gmail that is on your iPhone. Delete what is written there, paste the code, press the save icon.</li><li>Press <b>Deploy → New deployment</b>. Press the gear, choose <b>Web app</b>.</li><li><b>Execute as: Me</b>. <b>Who has access: Anyone</b>. Press <b>Deploy</b>, then <b>Authorize access</b>.</li><li>Google says the app is not verified, because it is your own script. Press <b>Advanced → Go to (project name)</b>, then <b>Allow</b>.</li><li>Copy the <b>Web app URL</b> (ends in /exec) and paste it here.</li></ol><label>Web app URL<input id="cl_u" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>${src}`}
+async function calCopy(){if(!PV.cal.key){const a=new Uint8Array(18);crypto.getRandomValues(a);calPut({key:[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}).catch(pvBadSave)}try{await navigator.clipboard.writeText(calCode());toast('✔ Code copied')}catch(e){uiSay('Copy failed. Please try again.')}}
+function calSkip(k){const s=new Set(PV.cal.skip||[]);s.has(k)?s.delete(k):s.add(k);calPut({skip:[...s]}).catch(pvBadSave);const u=$("cl_u"),v=u&&u.value;calSetDraw();if(v)$("cl_u").value=v;calKick()}
+async function calOff(){if(!await uiAsk('Disconnect Google Calendar?',[],[['ok','Disconnect',''],UI_NO],'Dates already in Google Calendar stay there. Your dates in this app are not touched.'))return;calPut({url:'',h:''}).catch(pvBadSave);PV.calErr='';calSetDraw();pvRefresh()}
+async function calSetSubmit(){if(PV.cal.url)return pvClose();const u=$("cl_u").value.trim();if(!PV.cal.key)return pvMsg('⚠ Press "1. Copy code" first',1);if(!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u))return pvMsg('⚠ This is not the Web app URL. It starts with https://script.google.com and ends in /exec',1);
+  pvMsg('⏳ Testing…');const old=PV.cal;PV.cal={...old,url:u};try{await calCall({})}catch(e){PV.cal=old;return pvMsg('⚠ '+(e.message||e),1)}
+  PV.calErr='';calPut({url:u,h:''}).catch(pvBadSave);pvMsg('✔ Connected. Sending your dates…');calSetDraw();await calSync(1);pvMsg('')}
+
 /* ---------- forms (one sheet) ---------- */
 function pvSheet(html){let o=$("pv_o");if(!o){o=document.createElement('div');o.id='pv_o';o.onclick=e=>{if(e.target===o)pvClose()};document.body.appendChild(o)}o.innerHTML=`<form class="pvsheet" id="pv_f" onsubmit="event.preventDefault();pvSubmit()">${html}<div class="pvmsg" id="pv_fm"></div><div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn g" id="pv_del" style="display:none" onclick="pvDelArm()">Delete</button><span style="flex:1"></span><button type="button" class="btn g" onclick="pvClose()">Cancel</button><button class="btn" id="pv_sv">Save</button></div></form>`;o.style.display='flex';setTimeout(()=>{const f=o.querySelector('input:not([type=hidden]):not([type=file])');if(f&&!o.contains(document.activeElement))f.focus()},40)}
 function pvClose(){const o=$("pv_o");if(o)o.style.display='none';PV.f=null}
@@ -1009,7 +1143,7 @@ function pvDocForm(id){const d=id?PV.items.get(id):null;PV.f={kind:'doc',base:d?
   if(d)$("pv_del").style.display=''}
 async function pvSubmit(){const f=PV.f;if(!f)return;if(f.kind==='set')return setSave();if(f.kind==='info')return pvClose();if(PV.saving)return;const sv=$("pv_sv");sv.disabled=true;
   PV.saving=1;try{
-    if(/^cash/.test(f.kind))return await pvCashSubmit(f);if(f.kind==='ccbill')return await ccSubmit(f);if(f.kind==='ccpay')return await ccPaySubmit(f);if(f.kind==='income')return await incSubmit(f);if(f.kind==='paper')return await paperSubmit(f);
+    if(/^cash/.test(f.kind))return await pvCashSubmit(f);if(f.kind==='ccbill')return await ccSubmit(f);if(f.kind==='ccpay')return await ccPaySubmit(f);if(f.kind==='income')return await incSubmit(f);if(f.kind==='paper')return await paperSubmit(f);if(f.kind==='date')return await calSubmit(f);if(f.kind==='calset')return await calSetSubmit();
     if(f.kind==='photo')return await pvPicSubmit();
     const k=f.kind,old=f.base||{};let o;
     if(k==='doc')o={...old,id:f.id||pvId(),kind:'doc',title:$("pd_t").value.trim(),dcat:$("pd_c").value,remind:$("pd_r").value,tags:pvTags($("pd_tg").value),note:$("pd_n").value.trim(),file:f.file,fn:f.fn,ftype:f.ftype,fname:f.fname};
@@ -1038,7 +1172,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 22 · 26 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 23 · 27 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const p=$("ui_toast");if(p)p.remove();const d=document.createElement("div");d.id="ui_toast";d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
@@ -1077,7 +1211,7 @@ function setOpen(){PV.f={kind:'set'};const k=oaKey();
   <label class="w">Model<input id="st_m" list="st_ml" value="${esc(oaModel())}"><datalist id="st_ml"><option>gpt-6-luna</option><option>gpt-6-sol</option><option>gpt-6-astra</option></datalist></label>
   <p class="w muted" style="margin:0">The key is saved in your own Firebase — only your login can read it, it never goes to GitHub. Bill reading, photo recognition, tips and AI news use it (small OpenAI cost).</p>
   <div class="w muted">Login: <b>${esc((FB.auth.currentUser||{}).email||'')}</b> · Firebase: ${esc((fbCfg()||{}).projectId||'')} · ${APP_VER}</div>
-  <div class="w row">${k?'<button type="button" class="btn s" id="st_t" onclick="aiTest(this)">Test ChatGPT</button>':''}<a class="lnk" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Make a key ↗</a> <a class="lnk" href="https://platform.openai.com/settings/organization/billing" target="_blank" rel="noopener">OpenAI balance ↗</a></div><div class="w row"><button type="button" class="btn s" onclick="pvInfo('check')">🔍 Check my entries</button><button type="button" class="btn g s" onclick="pvInfo('trash')">🗑 Deleted items (${[...PV.items.values()].filter(x=>x.kind==='trash'||(x.kind==='app'&&x.hidden)).length})</button></div><div class="w row"><button type="button" class="btn g s" onclick="logout()">Log out</button><button type="button" class="btn g s" onclick="navigator.clipboard.writeText(RULES).then(()=>toast('✔ Firestore rules copied'))">Copy Firestore rules</button>${k?'<button type="button" class="btn g s" onclick="keyDel()">Remove key</button>':''}</div></div>`)}
+  <div class="w row">${k?'<button type="button" class="btn s" id="st_t" onclick="aiTest(this)">Test ChatGPT</button>':''}<a class="lnk" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Make a key ↗</a> <a class="lnk" href="https://platform.openai.com/settings/organization/billing" target="_blank" rel="noopener">OpenAI balance ↗</a></div><div class="w row"><button type="button" class="btn s" onclick="calSetup()">📅 Google Calendar</button></div><div class="w row"><button type="button" class="btn s" onclick="pvInfo('check')">🔍 Check my entries</button><button type="button" class="btn g s" onclick="pvInfo('trash')">🗑 Deleted items (${[...PV.items.values()].filter(x=>x.kind==='trash'||(x.kind==='app'&&x.hidden)).length})</button></div><div class="w row"><button type="button" class="btn g s" onclick="logout()">Log out</button><button type="button" class="btn g s" onclick="navigator.clipboard.writeText(RULES).then(()=>toast('✔ Firestore rules copied'))">Copy Firestore rules</button>${k?'<button type="button" class="btn g s" onclick="keyDel()">Remove key</button>':''}</div></div>`)}
 async function aiTest(b){if($("st_k").value.trim())return pvMsg('Press Save first, then test',1);b.disabled=true;pvMsg('⏳ Testing ChatGPT…');try{await pvChat('Reply with only: OK');pvMsg('✔ ChatGPT is working ('+oaModel()+')')}catch(e){pvMsg('⚠ '+(e.message||e),1)}finally{b.disabled=false}}
 async function setSave(){const k=$("st_k").value.trim(),m=$("st_m").value.trim()||"gpt-6-luna";
   if(k&&!/^sk-[\w-]{20,}$/.test(k))return pvMsg("This doesn't look like a ChatGPT key (it starts with sk-)",1);
@@ -1105,7 +1239,7 @@ async function boot(){
     let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
     FB={A,U,F,auth,db};
   }catch(e){return screen(`<h2>No internet</h2><p>Internet is needed the first time. After that the app works offline too.</p><button class="btn" onclick="location.reload()">Try again</button>`)}
-  FB.U.onAuthStateChanged(FB.auth,u=>{if(u){if(PV.uid&&PV.uid!==u.uid)location.reload();pvBoot();aiCloudLoad();pvRender()}else{PV.uid="";login()}});
+  FB.U.onAuthStateChanged(FB.auth,u=>{if(u){if(PV.uid&&PV.uid!==u.uid)location.reload();pvBoot();aiCloudLoad();calLoad().then(calKick);pvRender()}else{PV.uid="";login()}});
 }
 function login(msg=""){screen(`<h2>👛 Self Wallet – Login</h2>${msg?`<p class="neg">${esc(msg)}</p>`:""}
   <form onsubmit="doLogin(event)"><label>Email<input id="l_e" type="email" autocomplete="username" autocapitalize="none" required></label>
