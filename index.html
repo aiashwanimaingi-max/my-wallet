@@ -234,6 +234,10 @@ header small:not(.ver){display:none}.ver{display:inline-block;margin:0;white-spa
 @media(max-width:560px){.pvnav{grid-template-columns:repeat(6,minmax(0,1fr))}.pvnav .pvtile{grid-column:span 2;min-height:66px}.pvnav .pvtile:nth-last-child(-n+2){grid-column:span 3;min-height:56px}}
 /* Update 20 */
 .pvpap{margin-bottom:12px}.pvpap a.btn{text-decoration:none}
+/* Update 29 */
+#lk_f{display:block;margin:14px auto 0;background:none;border:0;color:#cdbfc2;text-decoration:underline;font:inherit;padding:8px 12px;min-height:40px;cursor:pointer}
+/* Update 28 */
+.pna{margin-top:6px}
 /* Update 26 */
 .calm.pn button{min-height:56px;padding:4px 0 2px;gap:1px}.calm em{font-style:normal;font-size:11px;line-height:1.35;font-weight:600;white-space:nowrap}.calm em.kr{color:#b3a5a8;font-weight:400}.calm em.p11{color:#5ee69a}.calm em.p15{color:#ffd166}.calm em.p30{color:#9db8ff}.calm .on em{color:#fff}.pnh{text-align:center;margin:6px 0 0;color:#ffd166;font-weight:700}.pnk{font-size:12px;margin:0 0 6px;text-align:center}.pnb{padding:10px 12px;border-radius:10px;background:#ffffff0d;margin-bottom:8px}
 /* Update 25 */
@@ -1067,6 +1071,13 @@ const pnName=i=>i===14?'पूर्णिमा':i===29?'अमावस्य�
 const pnIst=t=>new Date((t+10957.5)*864e5+198e5+3e4),pnYmd=t=>pnIst(t).toISOString().slice(0,10),pnClock=t=>{const h=pnIst(t),a=h.getUTCHours();return (a%12||12)+':'+String(h.getUTCMinutes()).padStart(2,'0')+(a<12?' am':' pm')};
 /* the sun entering a new rashi inside the India days a..b */
 function pnSank(a,b){const o=[];let t=pnDay(a)-.2292,z=pnDay(b)+.7708;while(t<z){const s=pnSid(t),k=(Math.floor(s/30)+1)%12;let x=t+(30-s%30)/.9856;for(let i=0;i<8;i++)x+=((k*30-pnSid(x)+540)%360-180)/.9856;if(x<z)o.push({k,t:x});t=x+1}return o}
+/* nakshatra: the moon's sidereal place in 27 equal parts; the one at sunrise, with the moments it begins and ends */
+const PN_N=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वा फाल्गुनी','उत्तरा फाल्गुनी','हस्त','चित्रा','स्वाति','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा','शतभिषा','पूर्वा भाद्रपद','उत्तरा भाद्रपद','रेवती'];
+const pnMsid=t=>{const p=pnPos(t);return pnN(p.s+p.e-p.a)};
+function pnMoonAt(x,t){for(let i=0;i<9;i++){const d=((x-pnMsid(t)+540)%360)-180;t+=d/13.1764;if(Math.abs(d)<1e-5)break}return t}
+function pnNak(d){const W=360/27,r=pnGet(d).rise,m=pnMsid(r),k=Math.floor(m/W);return{k,from:pnMoonAt(k*W,r-(m-k*W)/13.18),to:pnMoonAt((k+1)*W%360,r+((k+1)*W-m)/13.18)}}
+/* nakshatras of a day: [number, end], also one that begins and ends before the next sunrise */
+function pnDayN(d){const a=pnNak(d),b=pnNak(pvAddD(d,1)),o=[[a.k,a.to]];if((b.k-a.k+27)%27===2)o.push([(a.k+1)%27,b.from]);return o}
 const pnCache=new Map(),pnGet=d=>{if(!pnCache.has(d)){if(pnCache.size>400)pnCache.clear();pnCache.set(d,pnOf(d))}return pnCache.get(d)};
 const pnOn=()=>pvSet().tithi!=='off',pnHas=m=>m>='1950'&&m<'2061';
 function pnToggle(){const on=pnOn();pvSave({...pvSet(),id:'_settings',kind:'settings',tithi:on?'off':'on'});toast(on?'Tithi hidden':'✔ Tithi shown')}
@@ -1078,7 +1089,7 @@ const pnDayT=d=>{const p=pnGet(d),q=pnGet(pvAddD(d,1));return (q.i-p.i+30)%30===
 const pnCell=d=>pnDayT(d).map(i=>`<em class="${i===14?'p15':i===29?'p30':i%15===10?'p11':i>14?'kr':''}">${pnName(i)}</em>`).join('');
 /* one day: the tithi at sunrise, then any that start before the next sunrise */
 function pnBox(d){const p=pnGet(d),q=pnGet(pvAddD(d,1)),skip=(q.i-p.i+30)%30===2,near=Math.min(Math.abs(p.from-p.rise),Math.abs(p.to-p.rise))*1440<4;
-  return `<div class="pnb"><b>${pnMon(p)} ${pnPak(p.i)} ${pnName(p.i)}</b> · विक्रमी संवत ${p.y}<div class="muted">${pnWhen(p.from)} → ${pnWhen(p.to)}</div>${skip?`<div class="muted">Then ${pnPak((p.i+1)%30)} ${pnName((p.i+1)%30)}, till ${pnWhen(q.from)}. No sunrise falls in it, so it has no day of its own.</div>`:q.i===p.i?`<div class="muted">The same tithi is on the next day too.</div>`:`<div class="muted">Then ${pnPak(q.i)} ${pnName(q.i)}</div>`}<div class="muted">Sunrise in Yamunanagar ${pnClock(p.rise)}</div>${near?'<div class="muted">⚠ The tithi changes within minutes of sunrise. A printed panchang may show the other one.</div>':''}</div>`}
+  return `<div class="pnb"><b>${pnMon(p)} ${pnPak(p.i)} ${pnName(p.i)}</b> · विक्रमी संवत ${p.y}<div class="muted">${pnWhen(p.from)} → ${pnWhen(p.to)}</div>${skip?`<div class="muted">Then ${pnPak((p.i+1)%30)} ${pnName((p.i+1)%30)}, till ${pnWhen(q.from)}. No sunrise falls in it, so it has no day of its own.</div>`:q.i===p.i?`<div class="muted">The same tithi is on the next day too.</div>`:`<div class="muted">Then ${pnPak(q.i)} ${pnName(q.i)}</div>`}<div class="pna">नक्षत्र: <b>${PN_N[pnNak(d).k]}</b><div class="muted">${pnWhen(pnNak(d).from)} → ${pnWhen(pnNak(d).to)}. Then ${pnDayN(d).slice(1).map(x=>PN_N[x[0]]+', till '+pnWhen(x[1])+', then ').join('')}${PN_N[(pnDayN(d).pop()[0]+1)%27]}</div></div><div class="muted">Sunrise in Yamunanagar ${pnClock(p.rise)}</div>${near?'<div class="muted">⚠ The tithi changes within minutes of sunrise. A printed panchang may show the other one.</div>':''}</div>`}
 /* ekadashi, purnima, amavasya and sankranti of the month */
 function pnList(m){const a=m+'-01',e=pvAddD(pvAddM(a,1),-1),o=[];for(let d=a;d<=e;d=pvAddD(d,1)){const p=pnGet(d),add=(i,x)=>{if(i%15===10||i===14||i===29)o.push({d,s:x.from,n:(i%15===10?pnPak(i)+' ':'')+pnName(i),t:pnWhen(x.from)+' → '+pnWhen(x.to)})};const l=o[o.length-1];if(!(l&&l.s&&Math.abs(l.s-p.from)<.01))add(p.i,p);else l.t2=d;const q=pnGet(pvAddD(d,1));if((q.i-p.i+30)%30===2){const n=o.length;add((p.i+1)%30,{from:p.to,to:q.from});if(o.length>n)o[n].t+='. Between two sunrises, so shown on the day it begins'}}
   pnSank(a,e).forEach(x=>{const d=pnYmd(x.t);if(d>=a&&d<=e)o.push({d,n:PN_R[x.k]+' संक्रांति',t:'About '+pnWhen(Math.round(x.t*144)/144)})});o.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
@@ -1272,7 +1283,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 26 · 28 Dec 2026",FBV="12.19.0";
+const APP_VER="Update 29 · 29 Dec 2026",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const p=$("ui_toast");if(p)p.remove();const d=document.createElement("div");d.id="ui_toast";d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
@@ -1401,10 +1412,13 @@ function pinOpen(){const on=!!pinGet();PV.f={kind:'pin'};const f=(i,l)=>`<label 
 async function pinOff(){const e=await pinCheck($("pn_o").value);if(e)return pvMsg('⚠ '+e,1);lss('mw_pin','');pvClose();toast('App lock is off')}
 async function pinSubmit(){const a=$("pn_a").value,b=$("pn_b").value;if(!/^\d{4,6}$/.test(a))return pvMsg('⚠ Write 4 to 6 digits',1);if(/^(\d)\1+$/.test(a)||'0123456789876543210'.includes(a))return pvMsg('⚠ This PIN is too easy to guess',1);if(a!==b)return pvMsg('⚠ The two PINs are not the same',1);
   if(pinGet()){const e=await pinCheck($("pn_o").value);if(e)return pvMsg('⚠ '+e,1)}const s=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');lss('mw_pin',JSON.stringify({s,h:await pinHash(a,s)}));if(!pinGet())return pvMsg('⚠ This browser did not save the PIN',1);pvClose();toast('✔ App lock is on')}
-function lock(){if(!pinGet()||$("lk"))return;const o=document.createElement('div');o.id='lk';o.innerHTML=`<form class="uibox"><h3>👛 Self Wallet</h3><p>Type your PIN</p><input id="lk_p" type="text" class="sec" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN"><p class="pvmsg neg" id="lk_m" role="alert"></p><div class="uib"><button class="btn">Open</button><button type="button" class="btn g" id="lk_f">Forgot PIN</button></div></form>`;
+function lock(){if(!pinGet()||$("lk"))return;const o=document.createElement('div');o.id='lk';o.innerHTML=`<div class="uibox" role="dialog" aria-label="App lock"><h3>👛 Self Wallet</h3><p>Type your PIN</p><input id="lk_p" type="text" class="sec" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="App lock code"><p class="pvmsg neg" id="lk_m" role="alert"></p><div class="uib"><button type="button" class="btn" id="lk_o">Open</button><button type="button" class="btn g" id="lk_c">Cancel</button></div><button type="button" id="lk_f">Forgot PIN?</button></div>`;
   document.documentElement.classList.add('locked');document.body.appendChild(o);const i=$("lk_p"),m=t=>{$("lk_m").textContent=t};let busy=0,sure=0;
-  o.querySelector('form').onsubmit=async e=>{e.preventDefault();if(busy||!i.value)return;busy=1;const r=await pinCheck(i.value).catch(x=>String(x.message||x));busy=0;i.value='';if(r){m(r);return i.focus()}document.documentElement.classList.remove('locked');o.remove()};
-  $("lk_f").onclick=async()=>{if(!FB)return m('Wait a moment and try again');if(!navigator.onLine)return m('Turn on internet first, because you must log in again');if(!sure){sure=1;$("lk_f").textContent='Log out now';return m((PV.pend?`${PV.pend} entries are not synced yet and will be lost. `:'')+'You will be logged out and need your password. Press again to go on.')}m('⏳');await wipe()};
+  const go=async()=>{if(busy||!i.value)return;busy=1;const r=await pinCheck(i.value).catch(x=>String(x.message||x));busy=0;i.value='';if(r){m(r);return i.focus()}document.documentElement.classList.remove('locked');o.remove()};
+  $("lk_o").onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  /* Cancel never opens the wallet: it takes back "Forgot PIN", or leaves for the page before this one */
+  $("lk_c").onclick=()=>{if(busy)return;i.value='';if(sure){sure=0;$("lk_f").textContent='Forgot PIN?';m('');return i.focus()}m('');history.back();setTimeout(()=>{if(document.hidden||!$("lk"))return;window.close();m('There is no page to go back to. The wallet stays locked; you can close it.')},900)};
+  $("lk_f").onclick=async()=>{if(!FB)return m('Wait a moment and try again');if(!navigator.onLine)return m('Turn on internet first, because you must log in again');if(!sure){sure=1;$("lk_f").textContent='Log out now';return m((PV.pend?`${PV.pend} entries are not synced yet and will be lost. `:'')+'You will be logged out and need your password. Press again to go on.')}busy=1;m('⏳');await wipe()};
   setTimeout(()=>i.focus(),50)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)PV.hid=Date.now();else if(PV.hid&&Date.now()-PV.hid>12e4)lock()});
 PV.act=Date.now();['pointerdown','keydown','input','scroll','wheel','touchmove'].forEach(e=>addEventListener(e,()=>{PV.act=Date.now()},{capture:true,passive:true}));
