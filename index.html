@@ -195,6 +195,7 @@ input,select,textarea{background:#1a1316;border-color:#3b2b31;color:var(--ink)}
 .apv{position:relative;display:flex;align-items:center;justify-content:center;margin:-14px -14px 0;aspect-ratio:16/9;border:0;padding:0;background:linear-gradient(140deg,#4a0d19,#1d1013);color:#fff;cursor:pointer;font:inherit;text-decoration:none;overflow:hidden}
 .apv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .apv span{position:relative;background:#000c;border:1px solid #fff6;border-radius:99px;padding:9px 16px;font-weight:700}
+.apv .apn{position:absolute;top:10px;left:10px;background:#1f8f4e;color:#fff;border-radius:8px;padding:3px 10px;font-size:13px}.pvmsg.apk{color:#5fe39a}.pvmsg.apw{color:#ffd166}
 .apv:focus-visible{outline-offset:-4px}
 .app{background:#ffffff0a;border-radius:10px;padding:8px 10px}.app b{color:#ffd166}
 .aps{background:#ffffff08;border:1px solid #ffffff1c;border-radius:12px;padding:10px 12px}.aps ol{margin:0 0 8px;padding-left:1.4em}
@@ -798,17 +799,17 @@ function pvAMail(){const v=($("pv_am").value||'').trim().toLowerCase();if(v&&!/^
   if(v&&v===String((FB.auth.currentUser||{}).email||'').toLowerCase())return uiSay('This is your Self Wallet Gmail. Use a separate Gmail for trying new apps, so your bills and papers stay safe.');
   const a=document.activeElement;if(a&&a.blur)a.blur();pvSave({...pvSet(),id:'_settings',kind:'settings',testMail:v});toast(v?'✔ Test Gmail saved':'Test Gmail removed')}
 function pvAppsTab(){const m=pvSet().testMail||'';
-  return `<div class="row" style="justify-content:space-between;margin-bottom:8px"><div><h2>🧪 Try new apps</h2><p class="muted" style="margin:2px 0 0">Watch it working in a video first. If you like it, try it yourself.</p></div><div class="nlang" style="margin:0">${[['hi','Hindi'],['en','English'],['both','Both']].map(([k,l])=>`<button class="nchip" aria-pressed="${PV.nlang===k}" onclick="pvNSetLang('${k}')">${l}</button>`).join('')}</div></div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:8px"><div><h2>🧪 Try new apps</h2><p class="muted" style="margin:2px 0 0">Watch a video of the app first. If you like it, try it yourself.</p></div><div class="nlang" style="margin:0">${[['hi','Hindi'],['en','English'],['both','Both']].map(([k,l])=>`<button class="nchip" aria-pressed="${PV.nlang===k}" onclick="pvNSetLang('${k}')">${l}</button>`).join('')}</div></div>
   <div class="pvkeep pvfl"><input type="search" id="pv_apq" placeholder="Type an app name, e.g. Canva, Perplexity" value="${esc(PV.apq||'')}" oninput="PV.apq=this.value;pvLists()" onkeydown="if(event.key==='Enter'){event.preventDefault();pvAFind(1)}"><button class="btn" data-ab onclick="pvAFind(1)">🔎 Make a card for this app</button><button class="btn g" data-ab onclick="pvAFind(0)">✨ Get latest new apps</button></div>
   <div id="pv_apm" class="pvmsg" role="status"></div><div id="pv_apc" class="row" style="margin:4px 0 10px"></div><div id="pv_apl" class="apg"></div>
   <details class="card pvkeep" style="margin-top:12px"${m?'':' open'}><summary><b>Test Gmail (one login for all)</b>${m?` · ${esc(m)}`:''}</summary><p class="muted">Keep a separate Gmail for trying new apps. Choose it wherever you see "Continue with Google". Write only the email here, <b>never the password</b>. Do not upload real ID, bank or customer papers to a test app.</p><div class="row"><input type="email" id="pv_am" autocomplete="off" autocapitalize="none" style="flex:1 1 220px;width:auto" placeholder="test.gmail@gmail.com" value="${esc(m)}"><button class="btn" onclick="pvAMail()">Save</button></div></details>`}
 function pvAppList(){const all=pvApps(),q=(PV.apq||'').trim().toLowerCase(),f=PV.apf||'all',n=k=>all.filter(a=>k==='new'?!a.st:a.st===k).length;
   $("pv_apc").innerHTML=[['all','All',all.length],['new','New',n('new')],...Object.entries(PV_AST).map(([k,l])=>[k,l,n(k)])].map(([k,l,c])=>`<button class="nchip" aria-pressed="${f===k}" onclick="PV.apf='${k}';pvAppList()">${l} · ${c}</button>`).join('');
-  $("pv_apm").textContent=PV.apm||'';document.querySelectorAll('[data-ab]').forEach(b=>b.disabled=!!PV.apbusy);
-  const ord={'':0,later:1,good:2,bad:3},rows=all.filter(a=>(f==='all'||(f==='new'?!a.st:a.st===f))&&(!q||[a.name,a.by,a.what_hi,a.what_en,a.use_hi,a.use_en].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.id===PV.apnew?-1:b.id===PV.apnew?1:0)||ord[a.st||'']-ord[b.st||'']||(b.vid?1:0)-(a.vid?1:0)||String(b.date||'').localeCompare(String(a.date||'')));
+  const me=$("pv_apm"),nw=a=>(PV.apnew||[]).includes(a.id);me.textContent=PV.apm||'';me.className='pvmsg'+(PV.apbusy?' apw':/^✔/.test(PV.apm||'')?' apk':'');document.querySelectorAll('[data-ab]').forEach(b=>b.disabled=!!PV.apbusy);
+  const ord={'':0,later:1,good:2,bad:3},rows=all.filter(a=>(f==='all'||(f==='new'?!a.st:a.st===f))&&(!q||[a.name,a.by,a.what_hi,a.what_en,a.use_hi,a.use_en].join(' ').toLowerCase().includes(q))).sort((a,b)=>(nw(b)?1:0)-(nw(a)?1:0)||ord[a.st||'']-ord[b.st||'']||(b.vid?1:0)-(a.vid?1:0)||String(b.date||'').localeCompare(String(a.date||'')));
   const tx=(a,k)=>{const t=pvNT(a,k);return t.a?esc(t.a)+(t.b?`<span class="nen">${esc(t.b)}</span>`:''):''};
   $("pv_apl").innerHTML=rows.length?rows.map(a=>{const id=esc(a.id),v=pvVidId(a.vid),u=pvAUrl(a.url),en=PV.nlang==='en',st=(en?a.steps_en:a.steps_hi)||a.steps_hi||a.steps_en||[],op=PV.apo===a.id,w=tx(a,'warn'),us=tx(a,'use'),pr=tx(a,'price');
-    return `<article class="card apc${a.st==='bad'?' off':''}">${v?`<button class="apv" onclick="pvAPlay('${id}')" aria-label="Play demo of ${esc(a.name)}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" onerror="this.remove()"><span>▶ See it working</span></button>`:`<a class="apv" href="${esc(pvAYt(a))}" target="_blank" rel="noopener"><span>▶ Watch demo on YouTube ↗</span></a>`}
+    return `<article class="card apc${a.st==='bad'?' off':''}">${v?`<button class="apv" onclick="pvAPlay('${id}')" aria-label="Play demo of ${esc(a.name)}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" onerror="this.remove()"><span>▶ Watch video</span>${nw(a)?'<b class="apn">NEW</b>':''}</button>`:`<a class="apv" href="${esc(pvAYt(a))}" target="_blank" rel="noopener"><span>▶ Watch demo on YouTube ↗</span>${nw(a)?'<b class="apn">NEW</b>':''}</a>`}
     <div class="aph"><h3>${esc(a.name)}</h3><div class="muted">${esc(a.by||'')}${pvOk(a.date)?' · '+pvFd(a.date):''}${a.tried?' · ✔ tried '+pvFd(a.tried):''}</div></div>
     <p>${tx(a,'what')}</p>${us?`<p class="pvwhy"><b>For you:</b> ${us}</p>`:''}
     <div class="app"><b>₹</b> <span>${pr||'Price not known'}</span></div>
@@ -828,7 +829,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')pvAStop()});
 /* a video id that does not exist returns a tiny 120px picture; a real one is 320px wide */
 const pvVidOk=v=>new Promise(ok=>{const i=new Image(),t=setTimeout(()=>ok(false),8000);i.onload=()=>{clearTimeout(t);ok(i.naturalWidth>120)};i.onerror=()=>{clearTimeout(t);ok(false)};i.src='https://i.ytimg.com/vi/'+v+'/mqdefault.jpg'});
 async function pvAFind(one){const q=(($("pv_apq")||{}).value||'').trim();if(PV.apbusy)return;
-  const say=(m,b)=>{PV.apm=m;PV.apbusy=!!b;if($("pv_apl"))pvAppList()};
+  let tick=0;const say=(m,b)=>{clearInterval(tick);PV.apm=m;PV.apbusy=!!b;if($("pv_apl"))pvAppList();if(b){const t0=Date.now();tick=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);PV.apm=m+' '+(s<60?s+' s':Math.floor(s/60)+' min '+s%60+' s');const e=$("pv_apm");if(e)e.textContent=PV.apm},1000)}};
   if(one&&!q)return say('Type an app name first.');if(!navigator.onLine)return say('Internet is needed for this.');
   say(one?`⏳ ChatGPT is looking up "${q}" on the web… (30-90 seconds)`:'⏳ ChatGPT is finding new apps from the last 30 days… (1-2 minutes)',1);
   try{const known=pvApps().concat(pvL('app').filter(a=>a.hidden)),r=await pvWeb(`Today is ${pvT()}. Search the web ${one?`for the app or AI tool called ${JSON.stringify(q)}. Return exactly 1 app: the real product with that name.`:`for 5-6 new AI apps or tools launched in the last 30 days that an ordinary person in India can try now, free ones first. Skip these: ${known.map(a=>a.name).join(', ')}.`}
@@ -838,13 +839,13 @@ Return ONLY JSON: {"apps":[{"name":"","by":"company","date":"launch date YYYY-MM
 If ${one?'you cannot find such an app':'nothing is found'}, return {"apps":[]}.`);
     let o;try{o=pvJSON(r.text)}catch(e){throw new Error('Could not understand the reply, please try again')}
     const S=(x,n)=>typeof x==='string'||typeof x==='number'?String(x).trim().slice(0,n||400):'',A=x=>(Array.isArray(x)?x:[]).map(s=>S(s,200)).filter(Boolean).slice(0,5);
-    const list=(Array.isArray(o)?o:(o&&o.apps)||[]).filter(x=>x&&S(x.name)).slice(0,one?1:6);let added=0;PV.apnew='';
+    const list=(Array.isArray(o)?o:(o&&o.apps)||[]).filter(x=>x&&S(x.name)).slice(0,one?1:6);let added=0;const nm=[];PV.apnew=[];
     for(const x of list){const old=known.find(a=>pvAName(a.name)&&pvAName(a.name)===pvAName(x.name));if(old&&!one)continue;
       const cand=[...new Set((Array.isArray(x.videos)?x.videos:[x.videos]).map(pvVidId).filter(Boolean))].slice(0,3);let vid='';for(const c of cand)if(await pvVidOk(c)){vid=c;break}
       const n={id:old?old.id:'app_'+pvId(),kind:'app',name:S(x.name,80),by:S(x.by,60),date:pvOk(x.date)?x.date:'',url:pvAUrl(x.url),vid:vid||(old&&old.vid)||'',login:['google','none'].includes(x.login)?x.login:'other',hindi:['yes','no'].includes(x.hindi)?x.hindi:'',steps_hi:A(x.steps_hi),steps_en:A(x.steps_en),prompt:S(x.prompt),st:(old&&old.st)||'',tried:(old&&old.tried)||''};
-      ['what','use','price','warn'].forEach(k=>{n[k+'_hi']=S(x[k+'_hi']);n[k+'_en']=S(x[k+'_en'])});pvSave(n);added++;if(one)PV.apnew=n.id}
-    if(one&&added){PV.apq='';PV.apf='all';if($("pv_apq"))$("pv_apq").value=''}
-    say(added?(one?'✔ Card is ready.':`✔ ${added} new apps added.`)+' ChatGPT took this from the web; check the price on the app website before paying.':one?`No app named "${q}" was found. Try the full name.`:'No more new apps found right now.')}
+      ['what','use','price','warn'].forEach(k=>{n[k+'_hi']=S(x[k+'_hi']);n[k+'_en']=S(x[k+'_en'])});PV.apnew.push(n.id);nm.push(n.name);pvSave(n);added++}
+    if(added){PV.apq='';PV.apf='all';if($("pv_apq"))$("pv_apq").value=''}
+    say(added?(one?`✔ Done: the card for ${nm[0]} is ready.`:`✔ Done: ${added} new app${added>1?'s':''} added, first in the list: ${nm.join(', ')}.`)+' ChatGPT took this from the web; check the price on the app website before paying.':one?`No app named "${q}" was found. Try the full name.`:'No more new apps found right now.')}
   catch(e){say('⚠ '+(e.message||e)+(/tool|web_search/i.test(String(e.message))?' — try another model in ⚙ Settings':''))}}
 
 /* ---------- Cash (Update 16): opening + in - out = closing. One calculation, used by every page ---------- */
@@ -1624,7 +1625,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 44 · 02 Jan 2027",FBV="12.19.0";
+const APP_VER="Update 45 · 02 Jan 2027",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const p=$("ui_toast");if(p)p.remove();const d=document.createElement("div");d.id="ui_toast";d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
