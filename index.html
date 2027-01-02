@@ -265,7 +265,7 @@ header small:not(.ver){display:none}.ver{display:inline-block;margin:0;white-spa
 /* Update 28 */
 .pna{margin-top:6px}
 /* Update 26 */
-.calm em.sn,.calst em.sn,.sn{color:#ffb35c}.calm em.ag,.calst em.ag{font-weight:400;font-size:10.5px;color:#ff9d7a}.ag{color:#ff9d7a}.grl.ag{font-weight:400}.calm .on em.ag,.calst .on em.ag{color:#fff}.calm em.gr,.calst em.gr,.gr{color:#d9a6ff}.calm em.gr,.calst em.gr{white-space:normal;line-height:1.25}.p15.grl{color:#ffd166}.p30.grl{color:#9db8ff}.grl{display:block;width:100%;font-weight:600;font-size:14px}.grb{margin-bottom:6px}.calm .on em.sn,.calm .on em.gr,.calst .on em.sn,.calst .on em.gr{color:#fff}
+.calm em.sn,.calst em.sn,.sn{color:#ffb35c}.calm em.ag,.calst em.ag{font-weight:400;font-size:10.5px;color:#ff9d7a}.ag{color:#ff9d7a}.grl.ag,.grl.rk{font-weight:400}.rk{color:#ff8fa3}.calm .on em.ag,.calst .on em.ag{color:#fff}.calm em.gr,.calst em.gr,.gr{color:#d9a6ff}.calm em.gr,.calst em.gr{white-space:normal;line-height:1.25}.p15.grl{color:#ffd166}.p30.grl{color:#9db8ff}.grl{display:block;width:100%;font-weight:600;font-size:14px}.grb{margin-bottom:6px}.calm .on em.sn,.calm .on em.gr,.calst .on em.sn,.calst .on em.gr{color:#fff}
 .scl{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:12px 0}.scl .w{grid-column:1/-1;margin:0}.scp{position:relative;background:#ffffff0d;border-radius:10px;padding:6px}.scp img{display:block;width:100%;height:150px;object-fit:contain;background:#000;border-radius:6px}.scp>b{position:absolute;top:10px;left:10px;background:#e5383b;color:#fff;border-radius:8px;padding:1px 8px;font-size:13px}.scp>div{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:5px}.scp button{font:inherit;min-height:40px;padding:0;border:0;border-radius:8px;background:#ffffff1a;color:var(--ink);cursor:pointer}.scp button:disabled{opacity:.3}label.scc{display:flex;gap:10px;align-items:flex-start}label.scc input{width:22px;height:22px;min-height:0;flex:none;margin:0}
 .calm.pn button{min-height:56px;padding:4px 0 2px;gap:1px}.calm em{font-style:normal;font-size:11px;line-height:1.35;font-weight:600;white-space:nowrap}.calm em.kr{color:#b3a5a8;font-weight:400}.calm em.p11{color:#5ee69a}.calm em.p15{color:#ffd166}.calm em.p30{color:#9db8ff}.calm .on em{color:#fff}.pnh{text-align:center;margin:6px 0 0;color:#ffd166;font-weight:700}.pnk{font-size:12px;margin:0 0 6px;text-align:center}.pnb{padding:10px 12px;border-radius:10px;background:#ffffff0d;margin-bottom:8px}
 /* Update 25 */
@@ -1128,13 +1128,17 @@ const AG_P=['पृथ्वी','आकाश','पाताल','पृथ्�
 function agOn(d){const p=pnGet(d),q=pnGet(pvAddD(d,1)),w=pvP(d).getDay()+1,n=(q.i-p.i+30)%30,o=[];let from=p.rise;for(let k=0;k<=n;k++){const to=k===n?q.rise:k===0?p.to:q.from,x=AG_P[((p.i+k)%30+1+w+1)%4],l=o[o.length-1];if(l&&l.p===x)l.to=to;else o.push({p:x,from,to});from=to}return o}
 const agT=(t,d)=>(pnYmd(t)===d?'':pvFd(pnYmd(t)).replace(/ \d{4}$/,'')+' ')+pnClock(t);
 const agText=d=>agOn(d).map((x,i,a)=>x.p+(i<a.length-1?` ${agT(x.to,d)} तक`:'')).join(', फिर ');
+/* Update 42: rahu kaal: sunrise to sunset in Yamunanagar in 8 equal parts; the part for Sunday to Saturday */
+const RK_P=[8,2,7,5,6,4,3];
+function rkOn(d){const a=pnRise(d),l=(pnRise(d,1)-a)/8,k=RK_P[pvP(d).getDay()];return [a+l*(k-1),a+l*k]}
+const rkText=d=>rkOn(d).map(pnClock).join(' – ');
 const agCell=d=>{const a=agOn(d).map(x=>AG_S[x.p]);return `<em class="ag">${a.length>2?'':'🔥'}${a.join('→')}</em>`};
 /* when agni is on earth in this month */
 function agList(m){const e=pvAddD(pvAddM(m+'-01',1),-1);let h='';for(let d=m+'-01';d<=e;d=pvAddD(d,1))agOn(d).filter(x=>x.p==='पृथ्वी').forEach(x=>{h+=`<div class="pvrow pvc" onclick="calGo('${d}')"><div>${agT(x.from,d)} → ${agT(x.to,d)}</div><b style="white-space:nowrap">${CAL_WD[pvP(d).getDay()]} ${+d.slice(8)} ${PV_MN[+d.slice(5,7)-1]}</b></div>`});
   return `<details class="card" style="margin-top:12px"><summary><b>🔥 अग्निवास पृथ्वी पर: ${pvMl(m)}</b></summary><p class="muted">The day is counted from sunrise to sunrise in Yamunanagar. For a havan, please also ask your pandit.</p>${h}</details>`}
 const grCell=d=>grOn(d).map(g=>g.k?`<em class="gr">${GR_N[g.k]}→ ${PN_R[g.q]}</em>`:'<em class="sn">संक्रांति</em>').join('')+agCell(d);
 /* purnima, amavasya, sankranti and planet changes of one day, for the lists */
-const grDay=d=>[...pnDayT(d).filter(i=>i===14||i===29).map(i=>`<span class="grl ${i===14?'p15':'p30'}">${i===14?'🌕':'🌑'} ${pnName(i)}</span>`),...grOn(d).map(g=>`<span class="grl ${g.k?'gr':'sn'}">${g.k?'🪐':'☀️'} ${grText(g)}, ${pnClock(g.t)}</span>`),`<span class="grl ag">🔥 अग्निवास: ${agText(d)}</span>`].join('');
+const grDay=d=>[...pnDayT(d).filter(i=>i===14||i===29).map(i=>`<span class="grl ${i===14?'p15':'p30'}">${i===14?'🌕':'🌑'} ${pnName(i)}</span>`),...grOn(d).map(g=>`<span class="grl ${g.k?'gr':'sn'}">${g.k?'🪐':'☀️'} ${grText(g)}, ${pnClock(g.t)}</span>`),`<span class="grl ag">🔥 अग्निवास: ${agText(d)}</span>`,`<span class="grl rk">🚫 राहु काल: ${rkText(d)}</span>`].join('');
 /* nakshatra: the moon's sidereal place in 27 equal parts; the one at sunrise, with the moments it begins and ends */
 const PN_N=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वा फाल्गुनी','उत्तरा फाल्गुनी','हस्त','चित्रा','स्वाति','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा','शतभिषा','पूर्वा भाद्रपद','उत्तरा भाद्रपद','रेवती'];
 const pnMsid=t=>{const p=pnPos(t);return pnN(p.s+p.e-p.a)};
@@ -1617,7 +1621,7 @@ async function pvPicSubmit(){const f=PV.f,common={group:$("pp_g").value,date:$("
 addEventListener('online',()=>pvRefresh());addEventListener('offline',()=>pvRefresh());
 
 /* ---------- basics ---------- */
-const APP_VER="Update 41 · 02 Jan 2027",FBV="12.19.0";
+const APP_VER="Update 42 · 02 Jan 2027",FBV="12.19.0";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){try{const p=$("ui_toast");if(p)p.remove();const d=document.createElement("div");d.id="ui_toast";d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw;font-size:14px;box-shadow:0 4px 14px #0005";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}catch(e){}}
